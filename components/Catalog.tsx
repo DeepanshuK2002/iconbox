@@ -74,6 +74,18 @@ export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; tota
 
   const index = useMemo(() => icons?.map((icon) => ({ icon, hay: searchText(icon) })) ?? null, [icons]);
 
+  // The unified system: one entry per icon name, gathering every set/style
+  // that ships that icon.
+  const byName = useMemo(() => {
+    const map = new Map<string, IconEntry[]>();
+    for (const icon of icons ?? []) {
+      const list = map.get(icon.name);
+      if (list) list.push(icon);
+      else map.set(icon.name, [icon]);
+    }
+    return map;
+  }, [icons]);
+
   const filtered = useMemo(() => {
     if (!index) return null;
     const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -228,7 +240,13 @@ export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; tota
             <>
               <div className="grid">
                 {shown.map((icon) => (
-                  <button key={icon.id} className="tile" title={`${icon.set}: ${icon.name}`} onClick={() => setSelected(icon)}>
+                  <button
+                    key={icon.id}
+                    className="tile"
+                    title={`${icon.set}: ${icon.name}`}
+                    data-unified={(byName.get(icon.name)?.length ?? 0) > 1 || undefined}
+                    onClick={() => setSelected(icon)}
+                  >
                     <span
                       className="tile-glyph"
                       style={{ "--icon-url": `url("${basePath}/icons/${icon.id}.svg")` } as React.CSSProperties}
@@ -329,7 +347,17 @@ export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; tota
         </footer>
       </main>
 
-      {selected && <IconDetail icon={selected} set={setById.get(selected.set)} onClose={() => setSelected(null)} onToast={setToast} />}
+      {selected && (
+        <IconDetail
+          icon={selected}
+          set={setById.get(selected.set)}
+          peers={byName.get(selected.name) ?? [selected]}
+          setsById={setById}
+          onSelect={setSelected}
+          onClose={() => setSelected(null)}
+          onToast={setToast}
+        />
+      )}
 
       {toast && (
         <div className="toast" role="status">

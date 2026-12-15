@@ -854,6 +854,149 @@ a {
   color: var(--keyColor);
 }
 
+/* ---- Unified icon picker ------------------------------------------------ */
+
+.picker-row {
+  position: relative;
+  z-index: 5;
+}
+
+.picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: var(--radius-nav-item);
+  background: var(--systemQuinary);
+  text-align: left;
+  transition: background-color 0.1s ease-in;
+}
+
+.picker:hover {
+  background: var(--systemQuaternary);
+}
+
+.picker-label {
+  font: var(--subhead-emphasized);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--systemTertiary);
+}
+
+.picker-current {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--body-emphasized);
+}
+
+.picker-count {
+  flex: none;
+  padding: 0 7px;
+  border-radius: var(--radius-pill);
+  background: var(--systemQuaternary);
+  color: var(--systemSecondary);
+  font: var(--caption-2);
+}
+
+.picker .chevron {
+  flex: none;
+  color: var(--systemTertiary);
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: var(--z-contextual-menus);
+  max-height: 292px;
+  overflow-y: auto;
+  padding: 6px;
+  border-radius: 9px;
+  background: var(--menuMaterialBackground);
+  -webkit-backdrop-filter: blur(60px) saturate(2.2);
+  backdrop-filter: blur(60px) saturate(2.2);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--containerInnerStroke) calc(var(--containerInnerStrokeAlpha) * 100%), transparent),
+    0 8px 40px var(--dialogShadowColor);
+  animation: menu-in 0.12s ease-out;
+}
+
+.menu-head {
+  padding: 4px 8px 6px;
+  font: var(--caption-2);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--systemTertiary);
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 4px;
+  color: var(--systemPrimary);
+  text-align: left;
+  font: var(--callout);
+}
+
+.menu-item:hover {
+  background: var(--tracklistHoverColor);
+}
+
+.menu-item[aria-selected='true'] {
+  background: var(--keyColorBG);
+  color: #fff;
+}
+
+.menu-item-set {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--callout-emphasized);
+}
+
+.menu-item-license {
+  flex: none;
+  font: var(--caption-2);
+  color: var(--systemTertiary);
+}
+
+.menu-item[aria-selected='true'] .tag,
+.menu-item[aria-selected='true'] .menu-item-license {
+  background: rgb(255 255 255 / 0.18);
+  color: #fff;
+}
+
+.tick-icon {
+  flex: none;
+}
+
+/* A tile whose icon exists in more than one set or style. */
+.tile {
+  position: relative;
+}
+
+.tile[data-unified]::after {
+  content: '';
+  position: absolute;
+  top: 9px;
+  right: 11px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--keyColor);
+  opacity: 0.8;
+}
+
 .control-row {
   display: flex;
   align-items: center;

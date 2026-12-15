@@ -19,18 +19,38 @@ function toJsx(svg: string): string {
 export default function IconDetail({
   icon,
   set,
+  peers,
+  setsById,
+  onSelect,
   onClose,
   onToast,
 }: {
   icon: IconEntry;
   set: IconSet | undefined;
+  /** Every icon with the same name, across all sets and styles. */
+  peers: IconEntry[];
+  setsById: Map<string, IconSet>;
+  onSelect: (icon: IconEntry) => void;
   onClose: () => void;
   onToast: (message: string) => void;
 }) {
   const [svg, setSvg] = useState<string | null>(null);
   const [color, setColor] = useState<string | null>(null);
   const [size, setSize] = useState(96);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const pickerRef = useRef<HTMLDivElement>(null);
+
+  // The unified entry: same name, sorted by set then style.
+  const sortedPeers = useMemo(
+    () =>
+      [...peers].sort((a, b) => {
+        const setA = setsById.get(a.set)?.label ?? a.set;
+        const setB = setsById.get(b.set)?.label ?? b.set;
+        return setA.localeCompare(setB) || a.variant.localeCompare(b.variant);
+      }),
+    [peers, setsById],
+  );
 
   useEffect(() => {
     let alive = true;
@@ -51,11 +71,23 @@ export default function IconDetail({
   useEffect(() => {
     closeRef.current?.focus();
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key !== "Escape") return;
+      if (pickerOpen) setPickerOpen(false);
+      else onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, [onClose, pickerOpen]);
+
+  // A click anywhere outside the picker closes it.
+  useEffect(() => {
+    if (!pickerOpen) return;
+    const onDown = (event: PointerEvent) => {
+      if (!pickerRef.current?.contains(event.target as Node)) setPickerOpen(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [pickerOpen]);
 
   const jsx = useMemo(() => (svg ? toJsx(svg) : ""), [svg]);
 
@@ -108,6 +140,58 @@ export default function IconDetail({
             )}
             <span className="text-tertiary">{icon.id}</span>
           </div>
+
+          {sortedPeers.length > 1 && (
+            <div className="picker-row" ref={pickerRef}>
+              <button
+                className="picker"
+                aria-haspopup="listbox"
+                aria-expanded={pickerOpen}
+                onClick={() => setPickerOpen((open) => !open)}
+              >
+                <span className="picker-label">Icon</span>
+                <span className="picker-current">
+                  {set?.label ?? icon.set}
+                  {icon.variant ? ` / ${icon.variant}` : ""}
+                </span>
+                <span className="picker-count">{sortedPeers.length}</span>
+                <svg className="chevron" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+              {pickerOpen && (
+                <div className="menu" role="listbox" aria-label={`${icon.name} in every set`}>
+                  <div className="menu-head">
+                    {sortedPeers.length} icons named &ldquo;{icon.name}&rdquo;
+                  </div>
+                  {sortedPeers.map((peer) => {
+                    const peerSet = setsById.get(peer.set);
+                    return (
+                      <button
+                        key={peer.id}
+                        className="menu-item"
+                        role="option"
+                        aria-selected={peer.id === icon.id}
+                        onClick={() => {
+                          onSelect(peer);
+                          setPickerOpen(false);
+                        }}
+                      >
+                        <span className="menu-item-set">{peerSet?.label ?? peer.set}</span>
+                        {peer.variant && <span className="tag">{peer.variant}</span>}
+                        <span className="menu-item-license">{peerSet?.license}</span>
+                        {peer.id === icon.id && (
+                          <svg className="tick-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M4 12l5 5L20 6" />
+                          </svg>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
 
           <div className="control-row">
             <span className="label">Colour</span>
