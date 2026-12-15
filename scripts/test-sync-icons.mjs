@@ -7,6 +7,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, w
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { canonicalId, labelFromId, licenseFromText, syncAll, syncChanges } from './sync-icons.mjs';
+import { normalizeColors } from './compile-icons.mjs';
 import { categoryIndex } from './taxonomy.mjs';
 
 let passed = 0;
@@ -328,6 +329,18 @@ await check('license updates upgrade freely but never downgrade to Custom', asyn
   } finally {
     rmSync(f.root, { recursive: true, force: true });
   }
+});
+
+await check('normalization is idempotent: a two-tone icon keeps its second tone', () => {
+  const twoTone = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#333" d="M0 0h1"/><path fill="#E6E6E6" d="M0 0h1"/></svg>';
+  const once = normalizeColors(twoTone);
+  assert.match(once, /fill="currentColor"/, 'the main tone becomes currentColor');
+  assert.match(once, /#E6E6E6/, 'the second tone survives the first pass');
+  assert.equal(normalizeColors(once), once, 'a second pass changes nothing');
+
+  const mono = normalizeColors('<svg xmlns="http://www.w3.org/2000/svg"><path fill="#000000" d="M0 0h1"/></svg>');
+  assert.match(mono, /fill="currentColor"/, 'a single colour still becomes currentColor');
+  assert.equal(normalizeColors(mono), mono, 'and stays put on the next pass');
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

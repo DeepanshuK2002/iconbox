@@ -114,6 +114,7 @@ function SvField({ hsva, onChange }: { hsva: Hsva; onChange: (patch: Partial<Hsv
 export default function ColorPopover({
   duotone = false,
   labels,
+  initialTab = "line",
   line,
   fill,
   onChangeLine,
@@ -126,10 +127,12 @@ export default function ColorPopover({
   onToggleOriginal,
   onClose,
 }: {
-  /** Two-tone icons get Primary/Secondary tabs. */
+  /** Two-tone icons get Border/Fill wells. */
   duotone?: boolean;
   /** Tab names; background-disc icons say Icon/Circle instead. */
   labels?: { primary: string; secondary: string };
+  /** Which layer opens first. */
+  initialTab?: "line" | "fill";
   line: string | null;
   fill: string | null;
   onChangeLine: (css: string | null) => void;
@@ -144,7 +147,7 @@ export default function ColorPopover({
   onToggleOriginal?: () => void;
   onClose: () => void;
 }) {
-  const [tab, setTab] = useState<"line" | "fill">("line");
+  const [tab, setTab] = useState<"line" | "fill">(initialTab);
   const [lineHsva, setLineHsva] = useState<Hsva>(parseColor(line) ?? { h: 0, s: 0, v: 1, a: 1 });
   const [fillHsva, setFillHsva] = useState<Hsva>(parseColor(fill) ?? parseColor(line) ?? { h: 0, s: 0, v: 1, a: 1 });
   const popRef = useRef<HTMLDivElement>(null);
@@ -177,14 +180,14 @@ export default function ColorPopover({
     <div className="color-popover" ref={popRef} role="dialog" aria-label="Colour picker">
       <div className="color-title">Color</div>
       {duotone && (
-        <div className="color-tabs" role="tablist" aria-label="Icon layer">
-          <button role="tab" aria-selected={tab === "line"} onClick={() => setTab("line")}>
-            <span className="tab-dot" style={{ background: hsvaToHex(lineHsva) }} />
-            {labels?.primary ?? "Primary"}
+        <div className="color-wells" role="tablist" aria-label="Icon layer">
+          <button role="tab" className="color-well" aria-selected={tab === "line"} onClick={() => setTab("line")}>
+            <span className="color-well-swatch" style={{ background: hsvaToCss(lineHsva) }} />
+            {labels?.primary ?? "Border"}
           </button>
-          <button role="tab" aria-selected={tab === "fill"} onClick={() => setTab("fill")}>
-            <span className="tab-dot" style={{ background: hsvaToHex(fillHsva) }} />
-            {labels?.secondary ?? "Secondary"}
+          <button role="tab" className="color-well" aria-selected={tab === "fill"} onClick={() => setTab("fill")}>
+            <span className="color-well-swatch" style={{ background: hsvaToCss(fillHsva) }} />
+            {labels?.secondary ?? "Fill"}
           </button>
         </div>
       )}

@@ -1226,6 +1226,15 @@ a {
 
 .color-control {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* The Border/Fill selector above the swatch row in the icon dialog. */
+.layer-wells {
+  width: 100%;
 }
 
 .color-popover {
@@ -1250,35 +1259,37 @@ a {
   margin-bottom: -4px;
 }
 
-.color-tabs {
+.color-wells {
   display: flex;
-  gap: 2px;
-  padding: 2px;
-  border-radius: 8px;
-  background: var(--systemQuinary);
+  gap: 6px;
 }
 
-.color-tabs button {
+.color-well {
   flex: 1;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 5px 8px;
-  border-radius: 6px;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: var(--systemQuinary);
   font: var(--callout-emphasized);
   color: var(--systemSecondary);
+  transition: background-color 0.1s ease-in, color 0.1s ease-in;
 }
 
-.color-tabs button[aria-selected='true'] {
+.color-well[aria-selected='true'] {
   background: var(--pageBG);
   color: var(--systemPrimary);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
+  box-shadow:
+    inset 0 0 0 1px var(--labelDivider),
+    0 1px 3px rgb(0 0 0 / 0.12);
 }
 
-.tab-dot {
-  width: 8px;
-  height: 8px;
+.color-well-swatch {
+  flex: none;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.2);
 }
@@ -1583,6 +1594,11 @@ input[type='range']::-moz-range-thumb {
 .swatch-stack .back {
   right: 0;
   bottom: 1px;
+}
+
+/* Single-colour styles show one centred swatch instead of the pair. */
+.swatch-stack.single .front {
+  position: static;
 }
 
 /* Style previews in the style menu. */

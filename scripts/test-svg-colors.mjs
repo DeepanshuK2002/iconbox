@@ -215,18 +215,27 @@ check('gradients keep their url while sibling layers recolour', () => {
   assert.match(out, /fill="#34c759"/);
 });
 
-check('strokeWidth bakes into the root, authored widths win', () => {
+check('strokeWidth reaches every stroked shape, never fill-only ones', () => {
   const authoredChild = wrap('<path stroke-width="3" fill="none" stroke="currentColor" d="M0 0h24"/>');
   const out1 = renderSvg(authoredChild, { strokeWidth: 2 });
   assert.match(out1, /<svg[^>]*stroke-width="2"/, 'root gets the preference');
-  assert.match(out1, /stroke-width="3"/, 'the authored child width is untouched');
+  assert.match(out1, /<path[^>]*stroke-width="2"/, 'the authored child width is overridden');
 
   const authoredRoot = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="1"><path fill="none" stroke="currentColor" d="M0 0h24"/></svg>';
   const out2 = renderSvg(authoredRoot, { strokeWidth: 2 });
   assert.match(out2, /<svg[^>]*stroke-width="2"/, 'the root preference replaces the authored root width');
 
   const out3 = renderSvg(authoredChild, {});
-  assert.doesNotMatch(out3, /<svg[^>]*stroke-width/, 'no strokeWidth option, no baked attribute');
+  assert.doesNotMatch(out3, /<svg[^>]*stroke-width/, 'no strokeWidth option, no baked root attribute');
+
+  const mixed = wrap('<rect width="8" height="8" fill="currentColor"/><path fill="none" stroke="currentColor" d="M0 0h24"/>');
+  const out4 = renderSvg(mixed, { strokeWidth: 1.5, primary: '#34c759' });
+  assert.match(out4, /<path[^>]*stroke-width="1.5"/, 'the stroked path adjusts');
+  assert.doesNotMatch(out4, /<rect[^>]*stroke-width/, 'the fill-only rect is untouched');
+
+  const original = renderSvg(authoredChild, { mode: 'original', strokeWidth: 2.5 });
+  assert.match(original, /stroke-width="2.5"/, 'stroke adjusts in original-colour mode too');
+  assert.match(original, /stroke="currentColor"/, 'original mode keeps the authored colours');
 });
 
 check('background disc: detected on mono blob icons', () => {

@@ -52,6 +52,8 @@ export default function IconDetail({
   const [size, setSize] = useState(96);
   const [variantsOpen, setVariantsOpen] = useState(false);
   const [colorOpen, setColorOpen] = useState(false);
+  // Which layer the swatch row edits on duotone icons.
+  const [colorLayer, setColorLayer] = useState<"line" | "fill">("line");
   // Per-icon multicolour overrides: original colour -> replacement.
   const [paletteOverrides, setPaletteOverrides] = useState<Record<string, string>>({});
   // Isolated dialog colours: seeded once from the toolbar when the dialog
@@ -61,6 +63,9 @@ export default function IconDetail({
   const [detailSecondary, setDetailSecondary] = useState(secondary);
   const [detailSecondaryOpacity, setDetailSecondaryOpacity] = useState(secondaryOpacity);
   const [detailOriginal, setDetailOriginal] = useState(originalMode);
+  // Stroke is isolated to this dialog too: seeded from the toolbar once,
+  // then edited locally so the grid's own setting never moves.
+  const [detailStroke, setDetailStroke] = useState(strokeWidth);
   const closeRef = useRef<HTMLButtonElement>(null);
   const pickerRef = useRef<HTMLDivElement>(null);
   const colorRef = useRef<HTMLDivElement>(null);
@@ -130,10 +135,10 @@ export default function IconDetail({
       primary: detailPrimary,
       secondary: detailSecondary,
       secondaryOpacity: detailSecondaryOpacity,
-      strokeWidth,
+      strokeWidth: detailStroke,
       overrides: paletteOverrides,
     }),
-    [detailOriginal, detailPrimary, detailSecondary, detailSecondaryOpacity, strokeWidth, paletteOverrides],
+    [detailOriginal, detailPrimary, detailSecondary, detailSecondaryOpacity, detailStroke, paletteOverrides],
   );
 
   // The same engine the grid uses, so preview and grid always agree.
@@ -286,17 +291,47 @@ export default function IconDetail({
             <div className="control-row colour-row">
               <span className="label">Colour</span>
               <div className="color-control" ref={colorRef}>
+                {kind === "duotone" && (
+                  <div className="color-wells layer-wells" role="tablist" aria-label="Icon layer">
+                    <button
+                      role="tab"
+                      className="color-well"
+                      aria-selected={colorLayer === "line"}
+                      onClick={() => setColorLayer("line")}
+                    >
+                      <span className="color-well-swatch" style={{ background: detailPrimary ?? "var(--systemPrimary)" }} />
+                      Border
+                    </button>
+                    <button
+                      role="tab"
+                      className="color-well"
+                      aria-selected={colorLayer === "fill"}
+                      onClick={() => setColorLayer("fill")}
+                    >
+                      <span
+                        className="color-well-swatch"
+                        style={{ background: detailSecondary ?? "color-mix(in srgb, var(--systemPrimary) 20%, transparent)" }}
+                      />
+                      Fill
+                    </button>
+                  </div>
+                )}
                 <div className="swatches">
                   {SWATCHES.map((hex) => (
                     <button
                       key={hex}
                       className="swatch"
-                      data-active={detailPrimary === hex || undefined}
+                      data-active={(kind === "duotone" && colorLayer === "fill" ? detailSecondary : detailPrimary) === hex || undefined}
                       style={{ background: hex }}
                       aria-label={`Colour ${hex}`}
                       onClick={() => {
-                        setDetailPrimary(hex);
-                        setDetailSecondary(null);
+                        if (kind === "duotone") {
+                          if (colorLayer === "fill") setDetailSecondary(hex);
+                          else setDetailPrimary(hex);
+                        } else {
+                          setDetailPrimary(hex);
+                          setDetailSecondary(null);
+                        }
                       }}
                     />
                   ))}
@@ -304,6 +339,7 @@ export default function IconDetail({
                 </div>
                 {colorOpen && (
                   <ColorPopover
+                    initialTab={colorLayer}
                     duotone={kind !== "mono" || disc}
                     labels={disc ? { primary: "Icon", secondary: "Circle" } : undefined}
                     line={detailPrimary}
@@ -355,6 +391,22 @@ export default function IconDetail({
               </div>
             </div>
           )}
+
+          <div className="control-row">
+            <span className="label">Stroke</span>
+            <input
+              type="range"
+              min={1}
+              max={5}
+              step={0.5}
+              value={detailStroke ?? 2}
+              aria-label="Stroke width"
+              onChange={(event) => setDetailStroke(Number(event.target.value))}
+            />
+            <span className="text-tertiary t-callout" style={{ width: 34, textAlign: "right" }}>
+              {detailStroke === null ? "Auto" : `${detailStroke}px`}
+            </span>
+          </div>
 
           <div className="control-row">
             <span className="label">Size</span>

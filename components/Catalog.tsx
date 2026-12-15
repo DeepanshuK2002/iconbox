@@ -14,8 +14,8 @@ import UiIcon from "./UiIcon";
 
 const PAGE = 144;
 const numberFormat = new Intl.NumberFormat("en");
-const SIZES = [20, 24, 28, 32, 40, 48];
-const STROKE_WIDTHS = [1, 1.25, 1.5, 1.75, 2];
+const SIZES = [16, 20, 24, 28, 32, 40, 48];
+const STROKE_WIDTHS = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
 
 const STYLE_OPTIONS = [
   { id: "outline", label: "Outline" },
@@ -250,6 +250,9 @@ export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; tota
   const activeSetInfo = activeSet ? setById.get(activeSet) : undefined;
   const activeCategoryInfo = activeCategory ? categoriesById.get(activeCategory) : undefined;
   const activeStyleInfo = STYLE_OPTIONS.find((option) => option.id === activeStyle);
+  // Only Duotone needs a second colour layer; Outline, Filled and Plain get
+  // one picker each.
+  const twoTonePicker = activeStyle === "duotone";
   const activeFormInfo = ICON_FORMS.find((option) => option.id === iconForm);
 
   return (
@@ -577,28 +580,34 @@ export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; tota
                   <div className="command-control">
                     <button
                       type="button"
-                      className="swatch-stack"
+                      className={`swatch-stack${twoTonePicker ? "" : " single"}`}
                       aria-label="Colour"
                       aria-haspopup="dialog"
                       aria-expanded={openMenu === "color"}
                       onClick={() => setOpenMenu(openMenu === "color" ? null : "color")}
                     >
-                      <span className="swatch compact back" style={{ background: secondary ?? primary ?? "color-mix(in srgb, var(--systemPrimary) 25%, transparent)" }} />
+                      {twoTonePicker && (
+                        <span className="swatch compact back" style={{ background: secondary ?? primary ?? "color-mix(in srgb, var(--systemPrimary) 25%, transparent)" }} />
+                      )}
                       <span className="swatch compact front" style={{ background: primary ?? "var(--systemPrimary)" }} />
                     </button>
                     {openMenu === "color" && (
                       <ColorPopover
-                        duotone
+                        duotone={twoTonePicker}
                         line={primary}
                         fill={secondary}
                         onChangeLine={setPrimary}
                         onChangeFill={setSecondary}
                         secondaryOpacity={secondaryOpacity}
-                        onSecondaryOpacity={setSecondaryOpacity}
-                        onSwap={() => {
-                          setPrimary(secondary);
-                          setSecondary(primary);
-                        }}
+                        onSecondaryOpacity={twoTonePicker ? setSecondaryOpacity : undefined}
+                        onSwap={
+                          twoTonePicker
+                            ? () => {
+                                setPrimary(secondary);
+                                setSecondary(primary);
+                              }
+                            : undefined
+                        }
                         original={originalMode}
                         onToggleOriginal={() => setOriginalMode((value) => !value)}
                         onClose={() => setOpenMenu(null)}

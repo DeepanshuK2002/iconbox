@@ -32,12 +32,14 @@ const DEMO_CATEGORY_LABELS: Record<string, string> = {
   media: "Media",
   weather: "Weather",
   finance: "Finance",
+  health: "Health & Medical",
+  travel: "Travel & Places",
 };
 
 const DEMO_ICONS: IconEntry[] = [
   { id: "lucide/arrow-right", name: "arrow-right", set: "lucide", variant: "", categories: ["arrows"] },
   { id: "lucide/house", name: "house", set: "lucide", variant: "", categories: ["navigation"] },
-  { id: "lucide/heart", name: "heart", set: "lucide", variant: "", categories: ["social"] },
+  { id: "lucide/heart", name: "heart", set: "lucide", variant: "", categories: ["social", "health"] },
   { id: "lucide/search", name: "search", set: "lucide", variant: "", categories: ["interface"] },
   { id: "lucide/settings", name: "settings", set: "lucide", variant: "", categories: ["interface"] },
   { id: "lucide/trash-2", name: "trash-2", set: "lucide", variant: "", categories: ["interface"] },
@@ -54,7 +56,7 @@ const DEMO_ICONS: IconEntry[] = [
   { id: "lucide/phone", name: "phone", set: "lucide", variant: "", categories: ["communication"] },
   { id: "lucide/wallet", name: "wallet", set: "lucide", variant: "", categories: ["finance"] },
   { id: "lucide/music", name: "music", set: "lucide", variant: "", categories: ["media"] },
-  { id: "lucide/map-pin", name: "map-pin", set: "lucide", variant: "", categories: ["navigation"] },
+  { id: "lucide/map-pin", name: "map-pin", set: "lucide", variant: "", categories: ["navigation", "travel"] },
   { id: "lucide/zap", name: "zap", set: "lucide", variant: "", categories: ["weather"] },
   { id: "lucide/bookmark", name: "bookmark", set: "lucide", variant: "", categories: ["interface"] },
   { id: "lucide/eye", name: "eye", set: "lucide", variant: "", categories: ["people"] },
@@ -383,7 +385,7 @@ function ColorDemo() {
 const STROKE_SAMPLE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5" /><path d="M8 13.5l2.5 2.5L16 9.5" /></svg>`;
 
 function StrokeDemo() {
-  const [stroke, setStroke] = useState(1.5);
+  const [stroke, setStroke] = useState(2);
   const [size, setSize] = useState(72);
   const rendered = useMemo(() => renderSvg(STROKE_SAMPLE, { strokeWidth: stroke }), [stroke]);
 
@@ -402,8 +404,8 @@ function StrokeDemo() {
           <input
             type="range"
             min={1}
-            max={3}
-            step={0.25}
+            max={5}
+            step={0.5}
             value={stroke}
             aria-label="Stroke width"
             onChange={(event) => setStroke(Number(event.target.value))}
@@ -579,7 +581,7 @@ const FAQ = [
   },
   {
     q: "Is there an MCP server or Figma plugin?",
-    a: "Both are planned but not shipped. Right now you can paste SVGs straight into Figma and point tools at the public manifest.json.",
+    a: "The Figma plugin lives in the repository - import its manifest in the Figma desktop app. An MCP server is planned but not shipped. Right now you can also paste SVGs straight into Figma and point tools at the public manifest.json.",
   },
 ];
 
@@ -649,7 +651,7 @@ export default function FeaturesContent({ totals }: { totals: { icons: number; s
           kicker="Stroke, size & corners"
           title="Tune the weight until it sits right."
           text="Override stroke width across the grid (or keep each set's authored weight), preview from 16 to 160px, and filter rounded against sharp corner languages."
-          points={["Auto or 1-2px", "16-160px preview", "Rounded / sharp"]}
+          points={["Auto or 1-5px", "16-160px preview", "Rounded / sharp"]}
           demo={<StrokeDemo />}
         />
 

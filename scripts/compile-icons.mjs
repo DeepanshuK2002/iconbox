@@ -181,15 +181,18 @@ function sanitizeSvg(svg) {
 function normalizeColors(svg) {
   // Collect the literal colours first. A single-colour icon is monochrome:
   // its colour becomes currentColor, so it can be recoloured like any other.
+  // currentColor counts as its own colour so a second pass over an already
+  // normalized icon cannot flatten a two-tone icon into one colour.
   const colors = new Set();
   for (const match of svg.matchAll(/\b(?:fill|stroke)\s*=\s*"([^"]*)"/g)) {
     const value = match[1].trim();
-    if (!value || value === 'none' || value.toLowerCase() === 'currentcolor' || value.startsWith('url(')) continue;
+    if (!value || value === 'none' || value.startsWith('url(')) continue;
     colors.add(value.toLowerCase());
   }
 
   if (colors.size === 1) {
     const [single] = colors;
+    if (single === 'currentcolor') return svg;
     const escaped = single.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     return svg.replace(new RegExp(`(fill|stroke)="\\s*${escaped}\\s*"`, 'gi'), '$1="currentColor"');
   }
