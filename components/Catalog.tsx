@@ -3,7 +3,7 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { basePath } from "@/lib/basePath";
 import { buildIndex, deriveIcons, fuzzySearch, searchIcons } from "@/lib/search";
-import type { Category, IconEntry, IconSet, Manifest } from "@/lib/types";
+import type { IconEntry, IconSet, Manifest } from "@/lib/types";
 import IconDetail from "./IconDetail";
 import UiIcon from "./UiIcon";
 
@@ -404,23 +404,6 @@ export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; tota
         </section>
 
         <section className="catalog" id="icons">
-          <div className="cat-row" role="navigation" aria-label="Categories">
-            <button className="cat-chip" data-active={activeCategory === null || undefined} onClick={() => setActiveCategory(null)}>
-              All icons
-            </button>
-            {topCategories.map((category: Category) => (
-              <button
-                key={category.id}
-                className="cat-chip"
-                data-active={activeCategory === category.id || undefined}
-                onClick={() => setActiveCategory(activeCategory === category.id ? null : category.id)}
-              >
-                {category.label}
-                <span className="cat-count">{numberFormat.format(categoryCounts.get(category.id) ?? 0)}</span>
-              </button>
-            ))}
-          </div>
-
           <div className="catalog-meta">
             {filtered ? (
               <>

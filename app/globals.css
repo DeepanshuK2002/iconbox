@@ -555,9 +555,9 @@ a {
   overflow-y: auto;
   padding: 6px;
   border-radius: 9px;
-  background: var(--menuMaterialBackground);
-  -webkit-backdrop-filter: blur(60px) saturate(2.2);
-  backdrop-filter: blur(60px) saturate(2.2);
+  background: color-mix(in srgb, var(--pageBG) 94%, transparent);
+  -webkit-backdrop-filter: blur(40px) saturate(1.8);
+  backdrop-filter: blur(40px) saturate(1.8);
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--containerInnerStroke) calc(var(--containerInnerStrokeAlpha) * 100%), transparent),
     0 8px 40px var(--dialogShadowColor);
@@ -670,46 +670,11 @@ a {
   background: var(--tracklistHoverColor);
 }
 
-/* Category navigation: a quiet, scrollable row of pills. */
-.cat-row {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  margin-bottom: 12px;
-  padding-bottom: 2px;
-  scrollbar-width: none;
-}
-
-.cat-row::-webkit-scrollbar {
-  display: none;
-}
-
-.cat-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+/* Category counts in the command-bar menu. */
+.menu-item-license {
   flex: none;
-  padding: 5px 12px;
-  border-radius: var(--radius-pill);
-  background: var(--systemQuinary);
-  color: var(--systemSecondary);
-  font: var(--callout-emphasized);
-  transition: background-color 0.1s ease-in, color 0.1s ease-in;
-}
-
-.cat-chip:hover {
-  background: var(--systemQuaternary);
-  color: var(--systemPrimary);
-}
-
-.cat-chip[data-active] {
-  background: var(--systemPrimary);
-  color: var(--pageBG);
-}
-
-.cat-count {
   font: var(--caption-2);
-  opacity: 0.6;
+  color: var(--systemTertiary);
   font-variant-numeric: tabular-nums;
 }
 
