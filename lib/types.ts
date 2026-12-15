@@ -37,3 +37,15 @@ export interface IconEntry {
   variant: string;
   categories: string[];
 }
+
+/** Colour options understood by lib/svg-colors.js and the UI. */
+export interface ColorOptions {
+  mode?: "auto" | "original";
+  primary?: string | null;
+  secondary?: string | null;
+  secondaryOpacity?: number | null;
+  swap?: boolean;
+  overrides?: Record<string, string>;
+  /** Baked into the root <svg>; authored per-element widths still win. */
+  strokeWidth?: number | null;
+}

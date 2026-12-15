@@ -167,6 +167,13 @@ export const CATEGORIES = [
     label: 'Miscellaneous',
     keywords: [],
   },
+  {
+    // Assigned by the compiler from the SVG itself (any colour that isn't
+    // currentColor), never from keywords: these icons can't be recoloured.
+    id: 'colored',
+    label: 'Colored',
+    keywords: [],
+  },
 ];
 
 /**

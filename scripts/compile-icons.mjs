@@ -19,7 +19,7 @@
  *   node scripts/compile-icons.mjs --only=lucide,tabler-icons
  */
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { SOURCES } from './sources.mjs';
@@ -179,6 +179,21 @@ function sanitizeSvg(svg) {
 }
 
 function normalizeColors(svg) {
+  // Collect the literal colours first. A single-colour icon is monochrome:
+  // its colour becomes currentColor, so it can be recoloured like any other.
+  const colors = new Set();
+  for (const match of svg.matchAll(/\b(?:fill|stroke)\s*=\s*"([^"]*)"/g)) {
+    const value = match[1].trim();
+    if (!value || value === 'none' || value.toLowerCase() === 'currentcolor' || value.startsWith('url(')) continue;
+    colors.add(value.toLowerCase());
+  }
+
+  if (colors.size === 1) {
+    const [single] = colors;
+    const escaped = single.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return svg.replace(new RegExp(`(fill|stroke)="\\s*${escaped}\\s*"`, 'gi'), '$1="currentColor"');
+  }
+
   return svg.replace(/\b(fill|stroke)\s*=\s*"([^"]*)"/g, (match, attr, value) => {
     const v = value.trim();
     if (!v || v === 'none' || v.toLowerCase() === 'currentcolor') return match;
@@ -207,6 +222,20 @@ function ensureRoot(svg) {
 function viewBoxOf(svg) {
   const match = svg.match(/viewBox\s*=\s*"([^"]+)"/i);
   return match ? match[1].trim().replace(/\s+/g, ' ') : '0 0 24 24';
+}
+
+/**
+ * True when the SVG still paints a literal colour after normalization -
+ * i.e. it is a multi-colour icon (a brand mark, an emoji) that cannot be
+ * recoloured by currentColor.
+ */
+function isColored(svg) {
+  for (const match of svg.matchAll(/\b(?:fill|stroke)\s*=\s*"([^"]*)"/g)) {
+    const value = match[1].trim();
+    if (!value || value === 'none' || value.toLowerCase() === 'currentcolor' || value.startsWith('url(')) continue;
+    return true;
+  }
+  return false;
 }
 
 // ---------------------------------------------------------------------------
@@ -333,10 +362,15 @@ async function main() {
         await writeFile(filePath, svg);
 
         // Categories come from the name, the variant folders and the set -
-        // never from the filename alone.
+        // never from the filename alone. Colored icons get their own
+        // category straight from the drawing.
         const categories = assignCategories({ name, variant, setLabel: source.label, setId: id })
           .map(categoryIndex)
           .filter((index) => index >= 0);
+        if (isColored(svg)) {
+          const colored = categoryIndex('colored');
+          if (!categories.includes(colored)) categories.push(colored);
+        }
         manifestIcons.push({ id: iconId, c: categories });
         count += 1;
       }
@@ -395,13 +429,40 @@ async function main() {
   console.log(`Wrote ${manifestIcons.length} icons from ${manifestSets.length} sets -> public/manifest.json`);
 }
 
-if (!inspect) {
-  if (only) {
-    for (const source of SOURCES.filter((s) => only.has(setSlug(s.label)) || only.has(s.pkg))) {
-      await rm(join(ICON_DIR, setSlug(source.label)), { recursive: true, force: true });
+// Only wipe and recompile when this file is the entry point. sync-icons.mjs
+// imports the helpers above without triggering a rebuild.
+const invokedPath = process.argv[1] ? resolve(process.argv[1]) : '';
+const selfPath = fileURLToPath(import.meta.url);
+const isDirectRun =
+  !!invokedPath && (process.platform === 'win32' ? invokedPath.toLowerCase() === selfPath.toLowerCase() : invokedPath === selfPath);
+
+if (isDirectRun) {
+  if (!inspect) {
+    if (only) {
+      for (const source of SOURCES.filter((s) => only.has(setSlug(s.label)) || only.has(s.pkg))) {
+        await rm(join(ICON_DIR, setSlug(source.label)), { recursive: true, force: true });
+      }
+    } else {
+      await rm(ICON_DIR, { recursive: true, force: true });
     }
-  } else {
-    await rm(ICON_DIR, { recursive: true, force: true });
   }
+  await main();
 }
-await main();
+
+// Imported (not run) by scripts/sync-icons.mjs: the incremental sync reuses
+// the exact same normalization pipeline so dropped-in icons behave exactly
+// like compiled ones.
+export {
+  ICON_DIR,
+  MANIFEST_PATH,
+  OPEN_LICENSES,
+  ensureRoot,
+  isColored,
+  licenseAllowed,
+  licenseOf,
+  normalizeColors,
+  normalizeLicense,
+  sanitizeSvg,
+  setSlug,
+  slug,
+};

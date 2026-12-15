@@ -2,60 +2,12 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { basePath } from "@/lib/basePath";
-import type { IconEntry, IconSet } from "@/lib/types";
+import { analyseSvg, isHexColor, materializeSvg, renderSvg } from "@/lib/svg-colors";
+import type { ColorOptions, IconEntry, IconSet } from "@/lib/types";
 import UiIcon from "./UiIcon";
+import ColorPopover from "./ColorPicker";
 
 const SWATCHES = ["#34c759", "#0a84ff", "#ff453a", "#ff9f0a", "#bf5af2", "#ffffff"];
-
-type Hsva = { h: number; s: number; v: number; a: number };
-
-function hsvToRgb(h: number, s: number, v: number): [number, number, number] {
-  const c = v * s;
-  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
-  const m = v - c;
-  let rgb: [number, number, number] = [0, 0, 0];
-  if (h < 60) rgb = [c, x, 0];
-  else if (h < 120) rgb = [x, c, 0];
-  else if (h < 180) rgb = [0, c, x];
-  else if (h < 240) rgb = [0, x, c];
-  else if (h < 300) rgb = [x, 0, c];
-  else rgb = [c, 0, x];
-  return [rgb[0] + m, rgb[1] + m, rgb[2] + m].map((value) => Math.round(value * 255)) as [number, number, number];
-}
-
-function rgbToHex([r, g, b]: [number, number, number]): string {
-  return `#${[r, g, b].map((value) => value.toString(16).padStart(2, "0")).join("")}`;
-}
-
-function hsvaToHex(hsva: Hsva): string {
-  return rgbToHex(hsvToRgb(hsva.h, hsva.s, hsva.v));
-}
-
-function hsvaToCss(hsva: Hsva): string {
-  const [r, g, b] = hsvToRgb(hsva.h, hsva.s, hsva.v);
-  return `rgba(${r}, ${g}, ${b}, ${hsva.a})`;
-}
-
-function hexToHsva(hex: string): Hsva | null {
-  const match = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex.trim());
-  if (!match) return null;
-  let value = match[1];
-  if (value.length === 3) value = value.split("").map((c) => c + c).join("");
-  const r = parseInt(value.slice(0, 2), 16) / 255;
-  const g = parseInt(value.slice(2, 4), 16) / 255;
-  const b = parseInt(value.slice(4, 6), 16) / 255;
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  const delta = max - min;
-  let h = 0;
-  if (delta !== 0) {
-    if (max === r) h = ((g - b) / delta) % 6;
-    else if (max === g) h = (b - r) / delta + 2;
-    else h = (r - g) / delta + 4;
-    h = (h * 60 + 360) % 360;
-  }
-  return { h, s: max === 0 ? 0 : delta / max, v: max, a: 1 };
-}
 
 function toJsx(svg: string): string {
   return svg
@@ -63,152 +15,29 @@ function toJsx(svg: string): string {
     .replace(/\sxmlns:xlink="[^"]*"/g, "")
     .replace(/\sxlink:href=/g, " href=")
     .replace(/\sclass=/g, " className=")
+    // Baked style attributes become JSX objects: style={{ fill: "#fff" }}.
+    .replace(/\sstyle="([^"]*)"/g, (_m, css: string) => {
+      const entries = css
+        .split(";")
+        .map((part) => part.trim())
+        .filter((decl) => decl.includes(":"))
+        .map((decl) => {
+          const colon = decl.indexOf(":");
+          const key = decl
+            .slice(0, colon)
+            .trim()
+            .replace(/-([a-z])/g, (_x, c: string) => c.toUpperCase());
+          return `${key}: ${JSON.stringify(decl.slice(colon + 1).trim())}`;
+        });
+      return entries.length ? ` style={{ ${entries.join(", ")} }}` : "";
+    })
     .replace(/\s([a-z]+)-([a-z-]+)=/g, (_m, a: string, b: string) => ` ${a}${b.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join("")}=`)
     .trim();
 }
 
-/** The saturation/brightness field with its draggable knob. */
-function SvField({ hsva, onChange }: { hsva: Hsva; onChange: (patch: Partial<Hsva>) => void }) {
-  const fieldRef = useRef<HTMLDivElement>(null);
-
-  const updateFromPointer = (event: React.PointerEvent) => {
-    const rect = fieldRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const s = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
-    const v = 1 - Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
-    onChange({ s, v });
-  };
-
-  return (
-    <div
-      ref={fieldRef}
-      className="sv-field"
-      style={{ background: `hsl(${hsva.h} 100% 50%)` }}
-      onPointerDown={(event) => {
-        event.currentTarget.setPointerCapture(event.pointerId);
-        updateFromPointer(event);
-      }}
-      onPointerMove={(event) => {
-        if (event.buttons === 1) updateFromPointer(event);
-      }}
-    >
-      <div className="sv-white" />
-      <div className="sv-black" />
-      <div className="sv-knob" style={{ left: `${hsva.s * 100}%`, top: `${(1 - hsva.v) * 100}%`, background: hsvaToHex(hsva) }} />
-    </div>
-  );
-}
-
-/** The Line/Fill colour popover, in the style of Iconaut's picker. */
-function ColorPopover({
-  duotone,
-  line,
-  fill,
-  onChangeLine,
-  onChangeFill,
-  onClose,
-}: {
-  duotone: boolean;
-  line: string | null;
-  fill: string | null;
-  onChangeLine: (css: string | null) => void;
-  onChangeFill: (css: string | null) => void;
-  onClose: () => void;
-}) {
-  const [tab, setTab] = useState<"line" | "fill">("line");
-  const [lineHsva, setLineHsva] = useState<Hsva>(hexToHsva(line ?? "#ffffff") ?? { h: 0, s: 0, v: 1, a: 1 });
-  const [fillHsva, setFillHsva] = useState<Hsva>(hexToHsva(fill ?? line ?? "#ffffff") ?? { h: 0, s: 0, v: 1, a: 1 });
-  const popRef = useRef<HTMLDivElement>(null);
-  const hexInputRef = useRef<HTMLInputElement>(null);
-
-  const active = tab === "fill" ? fillHsva : lineHsva;
-  const setActive = (patch: Partial<Hsva>) => {
-    if (tab === "fill") {
-      const next = { ...fillHsva, ...patch };
-      setFillHsva(next);
-      onChangeFill(hsvaToCss(next));
-    } else {
-      const next = { ...lineHsva, ...patch };
-      setLineHsva(next);
-      onChangeLine(hsvaToCss(next));
-    }
-  };
-
-  useEffect(() => {
-    const onDown = (event: PointerEvent) => {
-      if (!popRef.current?.contains(event.target as Node)) onClose();
-    };
-    document.addEventListener("pointerdown", onDown);
-    return () => document.removeEventListener("pointerdown", onDown);
-  }, [onClose]);
-
-  const [r, g, b] = hsvToRgb(active.h, active.s, active.v);
-  const hex = hsvaToHex(active);
-
-  return (
-    <div className="color-popover" ref={popRef} role="dialog" aria-label="Colour picker">
-      {duotone && (
-        <div className="color-tabs" role="tablist" aria-label="Icon layer">
-          <button role="tab" aria-selected={tab === "line"} onClick={() => setTab("line")}>
-            <span className="tab-dot" style={{ background: hsvaToHex(lineHsva) }} />
-            Line
-          </button>
-          <button role="tab" aria-selected={tab === "fill"} onClick={() => setTab("fill")}>
-            <span className="tab-dot" style={{ background: hsvaToHex(fillHsva) }} />
-            Fill
-          </button>
-        </div>
-      )}
-
-      <SvField hsva={active} onChange={setActive} />
-
-      <input
-        className="hue"
-        type="range"
-        min={0}
-        max={360}
-        value={active.h}
-        aria-label="Hue"
-        onChange={(event) => setActive({ h: Number(event.target.value) })}
-      />
-
-      <div className="alpha-row">
-        <input
-          className="alpha"
-          type="range"
-          min={0}
-          max={100}
-          value={Math.round(active.a * 100)}
-          aria-label="Opacity"
-          style={{ background: `linear-gradient(90deg, rgba(${r}, ${g}, ${b}, 0), rgb(${r}, ${g}, ${b}))` }}
-          onChange={(event) => setActive({ a: Number(event.target.value) / 100 })}
-        />
-        <span className="alpha-value">{Math.round(active.a * 100)}%</span>
-      </div>
-
-      <div className="hex-row">
-        <span className="hex-hash">#</span>
-        <input
-          ref={hexInputRef}
-          className="hex-input"
-          value={hex.slice(1).toUpperCase()}
-          spellCheck={false}
-          aria-label="Hex colour"
-          onChange={(event) => {
-            const parsed = hexToHsva(event.target.value);
-            if (parsed) setActive({ h: parsed.h, s: parsed.s, v: parsed.v });
-          }}
-        />
-        <button
-          className="hex-copy"
-          aria-label="Copy hex colour"
-          onClick={() => navigator.clipboard?.writeText(hex).catch(() => {})}
-        >
-          <UiIcon name="copy" size={12} strokeWidth={1.8} />
-        </button>
-      </div>
-    </div>
-  );
+/** A colour an <input type="color"> can show. */
+function toInputColor(color: string): string {
+  return isHexColor(color) ? color : "#ffffff";
 }
 
 export default function IconDetail({
@@ -217,6 +46,11 @@ export default function IconDetail({
   peers,
   setsById,
   categories,
+  strokeWidth,
+  primary,
+  secondary,
+  secondaryOpacity,
+  originalMode,
   onSelect,
   onClose,
   onToast,
@@ -228,16 +62,30 @@ export default function IconDetail({
   setsById: Map<string, IconSet>;
   /** Human labels of the icon's categories. */
   categories: string[];
+  /** Global stroke-width preference from the command bar. */
+  strokeWidth: number | null;
+  /** Seed colours from the command bar; edits in this dialog stay local. */
+  primary: string | null;
+  secondary: string | null;
+  secondaryOpacity: number | null;
+  originalMode: boolean;
   onSelect: (icon: IconEntry) => void;
   onClose: () => void;
   onToast: (message: string) => void;
 }) {
   const [svg, setSvg] = useState<string | null>(null);
-  const [lineColor, setLineColor] = useState<string | null>(null);
-  const [fillColor, setFillColor] = useState<string | null>(null);
   const [size, setSize] = useState(96);
   const [variantsOpen, setVariantsOpen] = useState(false);
   const [colorOpen, setColorOpen] = useState(false);
+  // Per-icon multicolour overrides: original colour -> replacement.
+  const [paletteOverrides, setPaletteOverrides] = useState<Record<string, string>>({});
+  // Isolated dialog colours: seeded once from the toolbar when the dialog
+  // opens, then edited only here - a colour picked in this popup never
+  // reaches the grid or the other icons.
+  const [detailPrimary, setDetailPrimary] = useState(primary);
+  const [detailSecondary, setDetailSecondary] = useState(secondary);
+  const [detailSecondaryOpacity, setDetailSecondaryOpacity] = useState(secondaryOpacity);
+  const [detailOriginal, setDetailOriginal] = useState(originalMode);
   const closeRef = useRef<HTMLButtonElement>(null);
   const pickerRef = useRef<HTMLDivElement>(null);
   const colorRef = useRef<HTMLDivElement>(null);
@@ -256,8 +104,7 @@ export default function IconDetail({
   useEffect(() => {
     let alive = true;
     setSvg(null);
-    setLineColor(null);
-    setFillColor(null);
+    setPaletteOverrides({});
     fetch(`${basePath}/icons/${icon.id}.svg`)
       .then((res) => res.text())
       .then((text) => {
@@ -293,25 +140,38 @@ export default function IconDetail({
     return () => document.removeEventListener("pointerdown", onDown);
   }, [variantsOpen]);
 
-  // Two-tone icons get a separate fill layer; everything else is one colour.
-  const duotone = useMemo(() => /duotone|two-?tone/i.test(icon.variant) || (svg ? /opacity="0?\.\d+"/.test(svg) : false), [icon.variant, svg]);
+  // What the document really contains: mono, duotone (two layers or one
+  // colour with a faded layer), multicolour, or nothing painted.
+  const analysis = useMemo(() => (svg ? analyseSvg(svg) : null), [svg]);
+  const kind = analysis?.kind ?? "none";
+  // Mono icons whose solid disc swallows the glyph (the Atlassian pattern)
+  // get a second, separately labelled colour: Icon for the glyph, Circle
+  // for the disc behind it.
+  const disc = analysis?.disc ?? false;
 
-  // Inline the SVG with the colour layers as CSS variables.
-  const renderedSvg = useMemo(() => {
-    if (!svg) return "";
-    let out = svg.replace(/stroke="currentColor"/g, 'stroke="var(--icon-line, currentColor)"');
-    if (duotone) out = out.replace(/fill="currentColor"/g, 'fill="var(--icon-fill, currentColor)"');
-    return out;
-  }, [svg, duotone]);
+  const colorOptions = useMemo<ColorOptions>(
+    () => ({
+      mode: detailOriginal ? "original" : "auto",
+      primary: detailPrimary,
+      secondary: detailSecondary,
+      secondaryOpacity: detailSecondaryOpacity,
+      strokeWidth,
+      overrides: paletteOverrides,
+    }),
+    [detailOriginal, detailPrimary, detailSecondary, detailSecondaryOpacity, strokeWidth, paletteOverrides],
+  );
 
-  // For copying/downloading, resolve the variables to concrete colours.
-  const materializedSvg = useMemo(() => {
-    return renderedSvg
-      .replace(/var\(--icon-line, currentColor\)/g, lineColor ?? "currentColor")
-      .replace(/var\(--icon-fill, currentColor\)/g, fillColor ?? lineColor ?? "currentColor");
-  }, [renderedSvg, lineColor, fillColor]);
+  // The same engine the grid uses, so preview and grid always agree.
+  const renderedSvg = useMemo(() => (svg ? renderSvg(svg, colorOptions) : ""), [svg, colorOptions]);
 
-  const jsx = useMemo(() => (materializedSvg ? toJsx(materializedSvg) : ""), [materializedSvg]);
+  const exportSvg = useMemo(() => {
+    if (!renderedSvg) return "";
+    // currentColor has no meaning outside the page for raster exports, but a
+    // plain SVG export can keep it; PNG resolves it to the theme colour.
+    return renderedSvg;
+  }, [renderedSvg]);
+
+  const jsx = useMemo(() => (exportSvg ? toJsx(exportSvg) : ""), [exportSvg]);
 
   const copy = async (text: string, label: string) => {
     try {
@@ -323,13 +183,45 @@ export default function IconDetail({
   };
 
   const download = () => {
-    if (!materializedSvg) return;
-    const url = URL.createObjectURL(new Blob([materializedSvg], { type: "image/svg+xml" }));
+    if (!exportSvg) return;
+    const url = URL.createObjectURL(new Blob([exportSvg], { type: "image/svg+xml" }));
     const link = document.createElement("a");
     link.href = url;
     link.download = `${icon.name}.svg`;
     link.click();
     URL.revokeObjectURL(url);
+  };
+
+  const downloadPng = () => {
+    if (!renderedSvg) return;
+    const themeColor = getComputedStyle(document.documentElement).getPropertyValue("--systemPrimary").trim() || "#000000";
+    let svgText = materializeSvg(renderedSvg, detailPrimary ?? themeColor);
+    const box = /viewBox="([\d.\s-]+)"/.exec(svgText)?.[1]?.trim().split(/\s+/).map(Number);
+    const ratio = box && box.length === 4 && box[2] > 0 ? box[3] / box[2] : 1;
+    const width = 512;
+    const height = Math.max(1, Math.round(width * ratio));
+    svgText = svgText.replace(/<svg\b/, `<svg width="${width}" height="${height}"`);
+    const url = URL.createObjectURL(new Blob([svgText], { type: "image/svg+xml" }));
+    const image = new Image();
+    image.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext("2d");
+      if (context) {
+        context.drawImage(image, 0, 0, width, height);
+        canvas.toBlob((blob) => {
+          if (!blob) return;
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(blob);
+          link.download = `${icon.name}.png`;
+          link.click();
+          URL.revokeObjectURL(link.href);
+        }, "image/png");
+      }
+      URL.revokeObjectURL(url);
+    };
+    image.src = url;
   };
 
   return (
@@ -340,9 +232,7 @@ export default function IconDetail({
           style={
             {
               "--preview-size": `${size}px`,
-              "--preview-color": lineColor ?? undefined,
-              "--icon-line": lineColor ?? undefined,
-              "--icon-fill": fillColor ?? lineColor ?? undefined,
+              "--preview-color": detailPrimary ?? undefined,
             } as React.CSSProperties
           }
           dangerouslySetInnerHTML={{ __html: renderedSvg }}
@@ -417,48 +307,79 @@ export default function IconDetail({
             </div>
           )}
 
-          <div className="control-row colour-row">
-            <span className="label">Colour</span>
-            <div className="color-control" ref={colorRef}>
-              <div className="swatches">
-                <button
-                  className="swatch"
-                  data-active={(lineColor === null && fillColor === null) || undefined}
-                  style={{ background: "var(--systemPrimary)" }}
-                  title="Default"
-                  aria-label="Default colour"
-                  onClick={() => {
-                    setLineColor(null);
-                    setFillColor(null);
-                  }}
-                />
-                {SWATCHES.map((hex) => (
-                  <button
-                    key={hex}
-                    className="swatch"
-                    data-active={lineColor === hex || undefined}
-                    style={{ background: hex }}
-                    aria-label={`Colour ${hex}`}
-                    onClick={() => {
-                      setLineColor(hex);
-                      setFillColor(null);
+          {kind !== "none" && (
+            <div className="control-row colour-row">
+              <span className="label">Colour</span>
+              <div className="color-control" ref={colorRef}>
+                <div className="swatches">
+                  {SWATCHES.map((hex) => (
+                    <button
+                      key={hex}
+                      className="swatch"
+                      data-active={detailPrimary === hex || undefined}
+                      style={{ background: hex }}
+                      aria-label={`Colour ${hex}`}
+                      onClick={() => {
+                        setDetailPrimary(hex);
+                        setDetailSecondary(null);
+                      }}
+                    />
+                  ))}
+                  <button className="swatch custom" title="Custom colour" aria-label="Custom colour" aria-expanded={colorOpen} onClick={() => setColorOpen((open) => !open)} />
+                </div>
+                {colorOpen && (
+                  <ColorPopover
+                    duotone={kind !== "mono" || disc}
+                    labels={disc ? { primary: "Icon", secondary: "Circle" } : undefined}
+                    line={detailPrimary}
+                    fill={detailSecondary}
+                    onChangeLine={setDetailPrimary}
+                    onChangeFill={setDetailSecondary}
+                    secondaryOpacity={detailSecondaryOpacity}
+                    secondaryDefault={disc ? 0.4 : undefined}
+                    onSecondaryOpacity={setDetailSecondaryOpacity}
+                    onSwap={() => {
+                      setDetailPrimary(detailSecondary);
+                      setDetailSecondary(detailPrimary);
                     }}
+                    original={detailOriginal}
+                    onToggleOriginal={() => setDetailOriginal((value) => !value)}
+                    onClose={() => setColorOpen(false)}
                   />
-                ))}
-                <button className="swatch custom" title="Custom colour" aria-label="Custom colour" aria-expanded={colorOpen} onClick={() => setColorOpen((open) => !open)} />
+                )}
               </div>
-              {colorOpen && (
-                <ColorPopover
-                  duotone={duotone}
-                  line={lineColor}
-                  fill={fillColor}
-                  onChangeLine={setLineColor}
-                  onChangeFill={setFillColor}
-                  onClose={() => setColorOpen(false)}
-                />
-              )}
             </div>
-          </div>
+          )}
+
+          {analysis && analysis.kind === "multicolor" && (
+            <div className="control-row">
+              <span className="label">Colors</span>
+              <div className="swatches">
+                {analysis.palette.map(({ color }) => (
+                  <label
+                    key={color}
+                    className="swatch custom-color"
+                    style={{ background: paletteOverrides[color] ?? color }}
+                    title={`${color}${paletteOverrides[color] ? ` -> ${paletteOverrides[color]}` : ""}`}
+                  >
+                    <input
+                      type="color"
+                      value={toInputColor(paletteOverrides[color] ?? color)}
+                      aria-label={`Colour ${color}`}
+                      onChange={(event) =>
+                        setPaletteOverrides((current) => ({ ...current, [color]: event.target.value }))
+                      }
+                    />
+                  </label>
+                ))}
+                {Object.keys(paletteOverrides).length > 0 && (
+                  <button className="button" onClick={() => setPaletteOverrides({})}>
+                    Reset
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
 
           <div className="control-row">
             <span className="label">Size</span>
@@ -469,18 +390,21 @@ export default function IconDetail({
           </div>
 
           <div className="detail-actions">
-            <button className="button primary" disabled={!materializedSvg} onClick={() => materializedSvg && copy(materializedSvg, "SVG copied")}>
+            <button className="button primary" disabled={!exportSvg} onClick={() => exportSvg && copy(exportSvg, "SVG copied")}>
               Copy SVG
             </button>
             <button className="button" disabled={!jsx} onClick={() => jsx && copy(jsx, "JSX copied")}>
               Copy JSX
             </button>
-            <button className="button" disabled={!materializedSvg} onClick={download}>
-              Download
+            <button className="button" disabled={!exportSvg} onClick={download}>
+              Download SVG
+            </button>
+            <button className="button" disabled={!renderedSvg} onClick={downloadPng}>
+              Download PNG
             </button>
           </div>
 
-          <pre className="detail-code">{materializedSvg ? materializedSvg.trim() : "Loading\u2026"}</pre>
+          <pre className="detail-code">{exportSvg ? exportSvg.trim() : "Loading\u2026"}</pre>
         </div>
       </div>
     </div>

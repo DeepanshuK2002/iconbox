@@ -5,12 +5,17 @@
   "description": "Every open-source icon in one place. Zero paid sets.",
   "scripts": {
     "compile:icons": "node scripts/compile-icons.mjs",
-    "dev": "next dev",
+    "sync:icons": "node scripts/sync-icons.mjs",
+    "watch:icons": "node scripts/watch-icons.mjs",
+    "dev": "node scripts/dev.mjs",
+    "prebuild": "node scripts/sync-icons.mjs",
     "build": "next build",
     "start": "next start",
     "test:taxonomy": "node scripts/test-taxonomy.mjs",
     "test:search": "node scripts/test-search.mjs",
-    "test": "npm run test:taxonomy && npm run test:search"
+    "test:svg-colors": "node scripts/test-svg-colors.mjs",
+    "test:sync": "node scripts/test-sync-icons.mjs",
+    "test": "npm run test:taxonomy && npm run test:search && npm run test:svg-colors && npm run test:sync"
   },
   "dependencies": {
     "next": "^16.5.1",

@@ -179,6 +179,7 @@ html {
 html,
 body {
   min-height: 100%;
+  overflow-x: clip;
 }
 
 body {
@@ -255,12 +256,17 @@ a {
   display: flex;
   align-items: center;
   gap: 16px;
-  height: 60px;
+  height: 68px;
   padding: 0 var(--body-gutter);
-  background: var(--systemHeaderMaterialSover);
-  -webkit-backdrop-filter: var(--glassMaterialBackdropFilter);
-  backdrop-filter: var(--glassMaterialBackdropFilter);
-  border-bottom: 1px solid var(--labelDivider);
+  /* Fades into the page instead of a hard separator line; stays opaque
+     behind the controls so the icon grid never shows through them. */
+  background: linear-gradient(
+    to bottom,
+    var(--pageBG) 0%,
+    var(--pageBG) 64%,
+    color-mix(in srgb, var(--pageBG) 72%, transparent) 84%,
+    transparent 100%
+  );
 }
 
 .brand {
@@ -270,32 +276,30 @@ a {
   flex: none;
 }
 
+.brand-mark {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+
 .brand-name {
   font: var(--title-2-emphasized);
   letter-spacing: -0.01em;
 }
 
-.site-links {
+.site-actions {
   display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  margin-left: auto;
+}
+
+/* The More/Categories cluster in the top bar. */
+.nav-menus {
+  display: flex;
+  align-items: center;
   gap: 2px;
-  margin: 0 auto;
-}
-
-.site-links a {
-  padding: 6px 12px;
-  border-radius: var(--radius-nav-item);
-  font: var(--body-emphasized);
-  color: var(--systemSecondary);
-  transition: background-color 0.1s ease-in, color 0.1s ease-in;
-}
-
-.site-links a:hover {
-  background: var(--tracklistHoverColor);
-  color: var(--systemPrimary);
-}
-
-.site-links a.active {
-  color: var(--systemPrimary);
 }
 
 /* The "More" dropdown in the top bar: the icon-set filter lives here. */
@@ -324,19 +328,56 @@ a {
   color: var(--systemTertiary);
 }
 
-.nav-menu {
-  top: calc(100% + 10px);
-  left: 50%;
-  right: auto;
-  margin-left: -130px;
-  width: 260px;
-}
-
-.site-actions {
+/* The compact search that appears in the top bar once the hero one scrolls
+   out of view. */
+.nav-search {
   display: flex;
   align-items: center;
-  gap: 6px;
-  flex: none;
+  gap: 7px;
+  width: min(230px, 32vw);
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  background: var(--segmentedControlBG);
+  color: var(--systemSecondary);
+  animation: menu-in 0.18s var(--spring-soft);
+}
+
+.nav-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  font: var(--callout);
+  color: var(--systemPrimary);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.nav-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.nav-search input::placeholder {
+  color: var(--systemTertiary);
+}
+
+.nav-search .clear {
+  display: grid;
+  place-items: center;
+  color: var(--systemTertiary);
+}
+
+.nav-search .clear:hover {
+  color: var(--systemPrimary);
+}
+
+.menu.nav-menu {
+  top: calc(100% + 10px);
+  left: auto;
+  right: 0;
+  width: min(260px, calc(100vw - 24px));
 }
 
 .icon-button {
@@ -391,38 +432,43 @@ a {
   position: relative;
   display: flex;
   align-items: center;
-  width: min(780px, 100%);
+  gap: 2px;
+  width: min(760px, 100%);
   margin-top: 26px;
-  padding: 5px;
+  padding: 6px;
   border-radius: var(--radius-pill);
   background: var(--segmentedControlBG);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--containerInnerStroke) 7%, transparent);
   text-align: left;
   transition: box-shadow 0.12s ease-in;
 }
 
 .commandbar:focus-within {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--keyColor) 30%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--keyColor) 45%, transparent),
+    0 0 0 3px color-mix(in srgb, var(--keyColor) 22%, transparent);
 }
 
 .command-field {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   flex: 1;
   min-width: 110px;
-  padding: 0 6px 0 12px;
+  padding: 0 8px 0 14px;
   color: var(--systemSecondary);
 }
 
 .command-field input {
   flex: 1;
   min-width: 0;
-  height: 38px;
+  height: 40px;
   border: 0;
   background: transparent;
   outline: none;
-  font: var(--title-3);
+  font: 400 14px / 20px var(--font-family);
+  letter-spacing: -0.005em;
   color: var(--systemPrimary);
   -webkit-appearance: none;
   appearance: none;
@@ -438,11 +484,12 @@ a {
 
 .command-field kbd {
   flex: none;
-  padding: 2px 7px;
-  border-radius: 5px;
-  background: var(--systemQuinary);
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--systemPrimary) 8%, transparent);
   color: var(--systemTertiary);
   font: var(--caption-2);
+  letter-spacing: 0.03em;
 }
 
 .command-clear {
@@ -460,9 +507,9 @@ a {
 .command-sep {
   flex: none;
   width: 1px;
-  height: 24px;
-  margin: 0 2px;
-  background: var(--labelDivider);
+  height: 20px;
+  margin: 0 1px;
+  background: color-mix(in srgb, var(--containerInnerStroke) 12%, transparent);
 }
 
 .command-control {
@@ -473,21 +520,23 @@ a {
 .command-button {
   display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 8px 10px;
+  gap: 6px;
+  padding: 8px 11px;
   border-radius: var(--radius-pill);
-  font: var(--callout-emphasized);
+  font: 600 12.5px / 15px var(--font-family);
+  letter-spacing: -0.005em;
   color: var(--systemPrimary);
   transition: background-color 0.1s ease-in;
 }
 
 .command-button:hover,
 .command-button[aria-expanded='true'] {
-  background: var(--tracklistHoverColor);
+  background: color-mix(in srgb, var(--systemPrimary) 7%, transparent);
 }
 
 .command-button .chevron {
   color: var(--systemTertiary);
+  opacity: 0.7;
 }
 
 .command-value {
@@ -495,6 +544,7 @@ a {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .swatch-dot {
@@ -502,6 +552,14 @@ a {
   height: 9px;
   border-radius: 50%;
   flex: none;
+}
+
+/* A sample line in the stroke-width menu. */
+.stroke-line {
+  width: 16px;
+  flex: none;
+  border-radius: 99px;
+  background: currentColor;
 }
 
 .swatches {
@@ -531,14 +589,37 @@ a {
 }
 
 .swatch.compact {
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
+  margin: 0 3px;
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.2),
+    0 0 0 1px color-mix(in srgb, var(--systemPrimary) 18%, transparent);
 }
 
 .swatch[data-active] {
   border-color: var(--pageBG);
-  outline: 2px solid var(--systemPrimary);
-  outline-offset: 1px;
+  /* A two-tone ring, so the selection is visible on any swatch colour. */
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.2),
+    0 0 0 2px var(--pageBG),
+    0 0 0 4px var(--systemPrimary);
+}
+
+/* Corner-sample glyphs in the corner menu. */
+.corner-glyph {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  background: currentColor;
+}
+
+.corner-glyph.rounded {
+  border-radius: 4px;
+}
+
+.corner-glyph.sharp {
+  border-radius: 0;
 }
 
 /* ------------------------------------------------------------------------ */
@@ -562,6 +643,27 @@ a {
     inset 0 0 0 1px color-mix(in srgb, var(--containerInnerStroke) calc(var(--containerInnerStrokeAlpha) * 100%), transparent),
     0 8px 40px var(--dialogShadowColor);
   animation: menu-in 0.12s ease-out;
+
+  /* A thin overlay-style scrollbar instead of the chunky system one. */
+  scrollbar-width: thin;
+  scrollbar-color: var(--systemQuaternary) transparent;
+}
+
+.menu::-webkit-scrollbar {
+  width: 5px;
+}
+
+.menu::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.menu::-webkit-scrollbar-thumb {
+  background: var(--systemQuaternary);
+  border-radius: 99px;
+}
+
+.menu::-webkit-scrollbar-thumb:hover {
+  background: var(--systemTertiary);
 }
 
 .command-menu {
@@ -572,6 +674,12 @@ a {
 
 .command-menu.narrow {
   width: 150px;
+}
+
+/* The colour popover opens from the last control, so anchor it right. */
+.command-control .color-popover {
+  left: auto;
+  right: 0;
 }
 
 .menu-head {
@@ -716,6 +824,63 @@ a {
   mask-repeat: no-repeat;
   -webkit-mask-position: center;
   mask-position: center;
+}
+
+/* Inline SVG tiles, drawn by the colour engine. */
+.tile-svg {
+  display: grid;
+  place-items: center;
+}
+
+.tile-svg svg {
+  width: var(--glyph-size, 28px);
+  height: var(--glyph-size, 28px);
+}
+
+/* Multicolour palette editor. */
+.custom-color {
+  position: relative;
+  overflow: hidden;
+}
+
+.custom-color input {
+  position: absolute;
+  inset: -8px;
+  width: 40px;
+  height: 40px;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.control-mini-label {
+  flex: none;
+  font: var(--caption-2);
+  color: var(--systemSecondary);
+  white-space: nowrap;
+}
+
+.popover-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.popover-actions .button {
+  padding: 5px 10px;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  font: var(--callout);
+  color: var(--systemSecondary);
+  cursor: pointer;
+}
+
+.toggle-row input {
+  accent-color: var(--keyColor);
 }
 
 .tile-name {
@@ -923,7 +1088,8 @@ a {
 .detail-preview svg {
   width: var(--preview-size, 96px);
   height: var(--preview-size, 96px);
-  color: var(--preview-color, var(--systemPrimary));
+  /* Same resting colour as a grid tile, so opening an icon never shifts shade. */
+  color: var(--preview-color, var(--systemSecondary));
   filter: drop-shadow(0 6px 18px rgb(0 0 0 / 0.18));
 }
 
@@ -1069,14 +1235,19 @@ a {
   z-index: 6;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  width: min(300px, calc(100vw - 90px));
-  padding: 12px;
+  gap: 12px;
+  width: min(320px, calc(100vw - 90px));
+  padding: 14px;
   border-radius: 14px;
   background: var(--pageBG);
   border: 1px solid var(--labelDivider);
   box-shadow: 0 16px 50px var(--dialogShadowColor);
   animation: zoom 0.18s var(--spring-soft);
+}
+
+.color-title {
+  font: var(--title-3-emphasized);
+  margin-bottom: -4px;
 }
 
 .color-tabs {
@@ -1146,7 +1317,16 @@ a {
 input.hue {
   height: 10px;
   border-radius: 5px;
+}
+
+/* Higher specificity than the base range style, so the gradients win. */
+input[type='range'].hue {
   background: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+}
+
+input[type='range'].alpha {
+  height: 10px;
+  border-radius: 5px;
 }
 
 .alpha-row {
@@ -1161,8 +1341,11 @@ input.alpha {
 }
 
 .alpha-value {
-  min-width: 42px;
-  text-align: right;
+  min-width: 52px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--systemQuinary);
+  text-align: center;
   font: var(--callout-emphasized);
   font-variant-numeric: tabular-nums;
 }
@@ -1320,17 +1503,12 @@ input[type='range']::-moz-range-thumb {
 /* ------------------------------------------------------------------------ */
 
 @media (max-width: 767px) {
-  .site-links {
-    gap: 0;
-  }
-
-  .site-links a {
-    padding: 6px 8px;
-    font: var(--callout-emphasized);
-  }
-
   .hero {
     padding-top: 48px;
+  }
+
+  .nav-search {
+    width: 132px;
   }
 
   .hero-title {
@@ -1379,3 +1557,45 @@ input[type='range']::-moz-range-thumb {
     min-height: 170px;
   }
 }
+
+/* Stacked swatches: one colour, or line over fill for duotone. */
+.swatch-stack {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 26px;
+  margin: 0 3px;
+}
+
+.swatch-stack .swatch {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+}
+
+.swatch-stack .front {
+  top: 1px;
+  left: 0;
+  z-index: 1;
+}
+
+.swatch-stack .back {
+  right: 0;
+  bottom: 1px;
+}
+
+/* Style previews in the style menu. */
+.style-glyph {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.style-glyph-colored {
+  border-radius: 50%;
+  background: conic-gradient(#ff3b30, #ff9500, #ffcc00, #34c759, #007aff, #af52de, #ff3b30);
+}
+
