@@ -7,17 +7,33 @@ export interface IconSet {
   count: number;
 }
 
-export interface IconEntry {
-  /** also its path under /icons, without the .svg suffix */
+export interface Category {
   id: string;
-  name: string;
-  set: string;
-  variant: string;
+  label: string;
+  parent?: string;
+}
+
+/** One icon as the compiler stores it: the id carries set/variant/name. */
+export interface RawIcon {
+  id: string;
+  /** category indices into Manifest.categories */
+  c?: number[];
 }
 
 export interface Manifest {
   generatedAt: string;
   totals: { icons: number; sets: number };
+  categories: Category[];
+  synonyms: Record<string, string[]>;
   sets: IconSet[];
-  icons: IconEntry[];
+  icons: RawIcon[];
+}
+
+/** The client-side icon entry, derived from a RawIcon. */
+export interface IconEntry {
+  id: string;
+  name: string;
+  set: string;
+  variant: string;
+  categories: string[];
 }

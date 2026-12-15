@@ -14,16 +14,32 @@ spring curves) from [SpotyHi](https://github.com/SpotyHi/SpotyHi-Windows).
 
 ```
 scripts/sources.mjs       the icon set registry (npm package + folder + label)
-scripts/compile-icons.mjs downloads, license-checks, sanitizes, writes:
+scripts/taxonomy.mjs      categories, keyword hints, set hints, synonym groups
+scripts/compile-icons.mjs downloads, license-checks, categorises, sanitizes, writes:
                             public/icons/<set>/<variant>/<name>.svg
                             public/icons/<set>/LICENSE.txt
                             public/manifest.json
+scripts/test-*.mjs        categorisation and search checks (npm test)
+lib/search.js             the search engine (expansion, ranking, typo fallback)
 app/                      the Next.js site (fully static export)
 components/               catalog, search, icon detail dialog
 ```
 
 Sources are either raw SVG packages or Iconify JSON collections
 (`format: 'iconify'`, whose `info.json` carries the license).
+
+## Catalog metadata
+
+`manifest.json` stores each icon compactly as `{ id, c }`: the id carries
+`set/variant/name`, and `c` holds category indices into the manifest's
+`categories` array. Categories are assigned at compile time by
+`scripts/taxonomy.mjs` from the icon's name tokens, its variant folders and its
+set - never from the filename alone - and an icon can belong to several.
+
+The same manifest ships a symmetric `synonyms` map used by `lib/search.js`:
+multi-word AND search, semantic expansion ("money" also finds wallet, bank,
+cash), partial matching, ranked results, and edit-distance fallback for typos
+only when nothing else matches.
 
 Every icon comes from a package that declares an open-source license. The
 compiler reads that declaration (npm metadata or the Iconify collection's

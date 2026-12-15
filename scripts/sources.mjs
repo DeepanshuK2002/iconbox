@@ -56,4 +56,35 @@ export const SOURCES = [
   { pkg: '@iconify-json/fa6-solid', label: 'Font Awesome Solid', homepage: 'https://fontawesome.com', format: 'iconify' },
   { pkg: '@iconify-json/fa6-regular', label: 'Font Awesome Regular', homepage: 'https://fontawesome.com', format: 'iconify' },
   { pkg: '@iconify-json/fa6-brands', label: 'Font Awesome Brands', homepage: 'https://fontawesome.com', format: 'iconify' },
+
+  // --- company sets, round 2 ---------------------------------------------
+  { pkg: 'material-design-icons', label: 'Material Icons', homepage: 'https://fonts.google.com/icons', root: '', exclude: /^(sprites|iconfont)\// },
+  { pkg: '@iconify-json/icon-park', label: 'IconPark', homepage: 'https://iconpark.oceanengine.com', format: 'iconify' },
+  { pkg: '@fluentui/svg-icons', label: 'Fluent UI Icons', homepage: 'https://fluent2.microsoft.design/icons', root: 'icons', include: /_(20|24)_(filled|regular)\.svg$/i },
+  { pkg: '@carbon/icons', label: 'Carbon Icons', homepage: 'https://carbondesignsystem.com/elements/icons', root: 'svg/32' },
+  { pkg: '@ant-design/icons-svg', label: 'Ant Design Icons', homepage: 'https://ant.design/components/icon', root: 'inline-svg' },
+  { pkg: '@atlaskit/icon', label: 'Atlassian Icons', homepage: 'https://atlassian.design/components/icon', root: 'svgs' },
+  { pkg: 'devicon', label: 'Devicon', homepage: 'https://devicon.dev', root: 'icons' },
+  { pkg: 'flag-icons', label: 'Flag Icons', homepage: 'https://flagicons.lipis.dev', root: 'flags' },
+  { pkg: 'svg-loaders', label: 'SVG Loaders', homepage: 'https://github.com/SamHerbert/SVG-Loaders', root: '' },
+
+  // --- more Iconify collections ------------------------------------------
+  { pkg: '@iconify-json/mdi', label: 'Material Design Icons', homepage: 'https://pictogrammers.com/library/mdi', format: 'iconify' },
+  { pkg: '@iconify-json/logos', label: 'SVG Logos', homepage: 'https://svglogos.dev', format: 'iconify' },
+  { pkg: '@iconify-json/vscode-icons', label: 'VS Code Icons', homepage: 'https://github.com/microsoft/vscode-icons', format: 'iconify' },
+  { pkg: '@iconify-json/skill-icons', label: 'Skill Icons', homepage: 'https://github.com/tandpfun/skill-icons', format: 'iconify' },
+  { pkg: '@iconify-json/noto', label: 'Noto Emoji', homepage: 'https://fonts.google.com/noto', format: 'iconify' },
+  { pkg: '@iconify-json/twemoji', label: 'Twemoji', homepage: 'https://github.com/jdecked/twemoji', format: 'iconify' },
+  { pkg: '@iconify-json/emojione', label: 'EmojiOne', homepage: 'https://www.emojione.com', format: 'iconify' },
+  { pkg: '@iconify-json/fluent-emoji-flat', label: 'Fluent Emoji', homepage: 'https://github.com/microsoft/fluentui-emoji', format: 'iconify' },
+  { pkg: '@iconify-json/pajamas', label: 'Pajamas (GitLab)', homepage: 'https://design.gitlab.com', format: 'iconify' },
+  { pkg: '@iconify-json/radix-icons', label: 'Radix Icons', homepage: 'https://www.radix-ui.com/icons', format: 'iconify' },
+
+  // --- company sets by country -------------------------------------------
+  // China
+  { pkg: '@iconify-json/tdesign', label: 'TDesign', homepage: 'https://tdesign.tencent.com', format: 'iconify' },
+  // Japan
+  { pkg: '@ubie/ubie-icons', label: 'Ubie', homepage: 'https://ubie.app', root: 'dist' },
+  // India
+  { pkg: '@freshworks/crayons', label: 'Freshworks Crayons', homepage: 'https://crayons.freshworks.com', root: 'dist/crayons' },
 ];

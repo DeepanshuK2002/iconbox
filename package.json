@@ -7,7 +7,10 @@
     "compile:icons": "node scripts/compile-icons.mjs",
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "test:taxonomy": "node scripts/test-taxonomy.mjs",
+    "test:search": "node scripts/test-search.mjs",
+    "test": "npm run test:taxonomy && npm run test:search"
   },
   "dependencies": {
     "next": "^16.5.1",

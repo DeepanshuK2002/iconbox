@@ -23,6 +23,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { SOURCES } from './sources.mjs';
+import { CATEGORIES, assignCategories, buildSynonymMap, categoryIndex } from './taxonomy.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ICON_DIR = join(ROOT, 'public', 'icons');
@@ -271,11 +272,12 @@ async function main() {
         const svgs = [...files.entries()]
           .filter(([name]) => name.startsWith(prefix) && name.toLowerCase().endsWith('.svg'))
           .map(([name, data]) => ({ rel: name.slice(prefix.length), data }))
-          .filter(({ rel }) => (!source.include || source.include.test(rel)) && (!source.exclude || source.exclude.test(rel)))
+          .filter(({ rel }) => (!source.include || source.include.test(rel)) && (!source.exclude || !source.exclude.test(rel)))
           .sort((a, b) => a.rel.localeCompare(b.rel));
 
         if (inspect) {
           console.log(`${source.label}  [${source.pkg}@${meta.version}]  license: ${license}  svgs: ${svgs.length}`);
+          console.log(`    e.g. ${svgs.slice(0, 3).map((entry) => entry.rel).join(', ')}`);
           const dirs = new Map();
           for (const { rel } of svgs) {
             const parts = rel.split('/');
@@ -330,7 +332,12 @@ async function main() {
         await mkdir(dirname(filePath), { recursive: true });
         await writeFile(filePath, svg);
 
-        manifestIcons.push({ id: iconId, name, set: id, variant });
+        // Categories come from the name, the variant folders and the set -
+        // never from the filename alone.
+        const categories = assignCategories({ name, variant, setLabel: source.label, setId: id })
+          .map(categoryIndex)
+          .filter((index) => index >= 0);
+        manifestIcons.push({ id: iconId, c: categories });
         count += 1;
       }
 
@@ -357,13 +364,17 @@ async function main() {
 
   if (inspect) return;
 
-  // A --only run keeps every set it did not rebuild.
+  // A --only run keeps every set it did not rebuild. (Loops, not spread:
+  // pushing 150k+ entries as arguments overflows the call stack.)
   if (only) {
     try {
       const previous = JSON.parse(await readFile(MANIFEST_PATH, 'utf8'));
       const selectedIds = new Set(selected.map((s) => setSlug(s.label)));
-      manifestSets.push(...(previous.sets ?? []).filter((s) => !selectedIds.has(s.id)));
-      manifestIcons.push(...(previous.icons ?? []).filter((i) => !selectedIds.has(i.set)));
+      for (const set of previous.sets ?? []) if (!selectedIds.has(set.id)) manifestSets.push(set);
+      for (const icon of previous.icons ?? []) {
+        const set = String(icon.id).split('/')[0];
+        if (!selectedIds.has(set)) manifestIcons.push(icon);
+      }
     } catch {
       // no previous manifest: the run's output is the whole catalog
     }
@@ -374,6 +385,8 @@ async function main() {
   const manifest = {
     generatedAt: new Date().toISOString(),
     totals: { icons: manifestIcons.length, sets: manifestSets.length },
+    categories: CATEGORIES.map(({ id, label, parent }) => ({ id, label, ...(parent ? { parent } : {}) })),
+    synonyms: buildSynonymMap(),
     sets: manifestSets,
     icons: manifestIcons,
   };

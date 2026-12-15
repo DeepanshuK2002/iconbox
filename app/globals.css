@@ -325,38 +325,7 @@ a {
 /* ------------------------------------------------------------------------ */
 
 .hero {
-  position: relative;
-  overflow: hidden;
-  padding: clamp(64px, 11vh, 120px) var(--body-gutter) clamp(44px, 7vh, 80px);
-}
-
-.icon-wall {
-  position: absolute;
-  inset: 0 0 auto;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
-  gap: 20px 4px;
-  padding: 8px 0;
-  color: var(--systemPrimary);
-  opacity: 0.09;
-  pointer-events: none;
-  -webkit-mask-image: radial-gradient(95% 110% at 50% 0%, #000 0%, transparent 76%);
-  mask-image: radial-gradient(95% 110% at 50% 0%, #000 0%, transparent 76%);
-}
-
-.wall-glyph {
-  width: 22px;
-  height: 22px;
-  justify-self: center;
-  background: currentColor;
-  -webkit-mask-image: var(--icon-url);
-  mask-image: var(--icon-url);
-  -webkit-mask-size: contain;
-  mask-size: contain;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  mask-position: center;
+  padding: clamp(52px, 8vh, 96px) var(--body-gutter) clamp(30px, 5vh, 56px);
 }
 
 .hero-inner {
@@ -369,8 +338,8 @@ a {
 
 .hero-title {
   max-width: 820px;
-  font: 700 clamp(34px, 5.6vw, 58px) / 1.06 var(--font-family);
-  letter-spacing: -0.03em;
+  font: 700 clamp(30px, 4.6vw, 46px) / 1.08 var(--font-family);
+  letter-spacing: -0.025em;
 }
 
 .hero-sub {
@@ -389,14 +358,11 @@ a {
   display: flex;
   align-items: center;
   width: min(780px, 100%);
-  margin-top: 30px;
+  margin-top: 26px;
   padding: 6px;
   border-radius: var(--radius-pill);
-  background: var(--glassMaterialBackground);
+  background: var(--systemQuinary);
   border: 1px solid var(--searchBarBorderColor);
-  box-shadow: 0 10px 34px rgb(0 0 0 / 0.16);
-  -webkit-backdrop-filter: var(--glassMaterialBackdropFilter);
-  backdrop-filter: var(--glassMaterialBackdropFilter);
   text-align: left;
 }
 
@@ -665,6 +631,49 @@ a {
   background: var(--tracklistHoverColor);
 }
 
+/* Category navigation: a quiet, scrollable row of pills. */
+.cat-row {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  margin-bottom: 12px;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.cat-row::-webkit-scrollbar {
+  display: none;
+}
+
+.cat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--systemQuinary);
+  color: var(--systemSecondary);
+  font: var(--callout-emphasized);
+  transition: background-color 0.1s ease-in, color 0.1s ease-in;
+}
+
+.cat-chip:hover {
+  background: var(--systemQuaternary);
+  color: var(--systemPrimary);
+}
+
+.cat-chip[data-active] {
+  background: var(--systemPrimary);
+  color: var(--pageBG);
+}
+
+.cat-count {
+  font: var(--caption-2);
+  opacity: 0.6;
+  font-variant-numeric: tabular-nums;
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
@@ -681,20 +690,14 @@ a {
   aspect-ratio: 1;
   min-width: 0;
   padding: 12px 8px;
-  border-radius: 12px;
-  background: var(--shelfBG);
+  border-radius: 10px;
   color: var(--systemSecondary);
-  transition: background-color 0.1s ease-in, color 0.1s ease-in, transform 0.15s var(--ease-out-panel);
+  transition: background-color 0.1s ease-in, color 0.1s ease-in;
 }
 
 .tile:hover {
   background: var(--tracklistHoverColor);
   color: var(--systemPrimary);
-  transform: translateY(-1px);
-}
-
-.tile:active {
-  transform: scale(0.97);
 }
 
 .tile-glyph {
@@ -899,7 +902,7 @@ a {
   overflow: hidden;
   border-radius: 14px;
   background: var(--pageBG);
-  box-shadow: 0 20px 60px var(--dialogShadowColor), inset 0 0 0 0.5px color-mix(in srgb, var(--containerInnerStroke) calc(var(--containerInnerStrokeAlpha) * 100%), transparent);
+  box-shadow: 0 12px 40px var(--dialogShadowColor), inset 0 0 0 0.5px color-mix(in srgb, var(--containerInnerStroke) calc(var(--containerInnerStrokeAlpha) * 100%), transparent);
   animation: zoom 0.2s var(--spring-soft);
 }
 
@@ -909,9 +912,7 @@ a {
   place-items: center;
   min-height: 220px;
   padding: 20px;
-  background:
-    radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--keyColor) 10%, transparent), transparent 70%),
-    var(--shelfBG);
+  background: var(--shelfBG);
   border-bottom: 1px solid var(--labelDivider);
 }
 
@@ -1185,10 +1186,6 @@ input[type='range']::-moz-range-thumb {
   .site-links a {
     padding: 6px 8px;
     font: var(--callout-emphasized);
-  }
-
-  .hide-sm {
-    display: none;
   }
 
   .hero {

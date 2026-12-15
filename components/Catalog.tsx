@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { basePath } from "@/lib/basePath";
-import type { IconEntry, IconSet } from "@/lib/types";
+import { buildIndex, deriveIcons, fuzzySearch, searchIcons } from "@/lib/search";
+import type { Category, IconEntry, IconSet, Manifest } from "@/lib/types";
 import IconDetail from "./IconDetail";
 
 const PAGE = 144;
@@ -10,9 +11,22 @@ const numberFormat = new Intl.NumberFormat("en");
 const SIZES = [20, 24, 28, 32, 40, 48];
 const GRID_COLORS = ["#34c759", "#0a84ff", "#ff453a", "#ff9f0a", "#bf5af2", "#ffffff"];
 
-/** The words an icon can be found by: set, variant and name, split up. */
-function searchText(icon: IconEntry): string {
-  return `${icon.id} ${icon.variant}`.replace(/[/_.-]+/g, " ").toLowerCase();
+const STYLE_OPTIONS = [
+  { id: "all", label: "All styles" },
+  { id: "outline", label: "Outline" },
+  { id: "filled", label: "Filled" },
+  { id: "duotone", label: "Duotone" },
+  { id: "plain", label: "Plain" },
+] as const;
+
+type StyleId = (typeof STYLE_OPTIONS)[number]["id"];
+
+function styleBucket(variant: string): Exclude<StyleId, "all"> | "other" {
+  const v = variant.toLowerCase();
+  if (/duotone|two-?tone/.test(v)) return "duotone";
+  if (/fill|solid|bold/.test(v)) return "filled";
+  if (/outline|regular|line|light|thin|stroke/.test(v)) return "outline";
+  return v ? "other" : "plain";
 }
 
 function Chevron() {
@@ -55,40 +69,49 @@ function ThemeToggle() {
 }
 
 export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; totals: { icons: number; sets: number }; ready: boolean }) {
-  const [icons, setIcons] = useState<IconEntry[] | null>(null);
+  const [manifest, setManifest] = useState<Manifest | null>(null);
   const [query, setQuery] = useState("");
   const [activeSet, setActiveSet] = useState<string | null>(null);
+  const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const [activeStyle, setActiveStyle] = useState<StyleId>("all");
   const [visible, setVisible] = useState(PAGE);
   const [selected, setSelected] = useState<IconEntry | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [gridSize, setGridSize] = useState(28);
   const [gridColor, setGridColor] = useState<string | null>(null);
-  const [openMenu, setOpenMenu] = useState<"set" | "size" | null>(null);
+  const [openMenu, setOpenMenu] = useState<"set" | "style" | "size" | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const controlsRef = useRef<HTMLFormElement>(null);
 
-  // The icon index is a static file next to the icons; fetch it once.
+  // The manifest holds every icon plus the taxonomy and synonym map; fetch once.
   useEffect(() => {
     if (!ready) return;
     let alive = true;
     fetch(`${basePath}/manifest.json`)
       .then((res) => res.json())
-      .then((manifest: { icons: IconEntry[] }) => {
-        if (alive) setIcons(manifest.icons);
+      .then((data: Manifest) => {
+        if (alive) setManifest(data);
       })
       .catch(() => {
-        if (alive) setIcons([]);
+        if (alive) setManifest({ generatedAt: "", totals: { icons: 0, sets: 0 }, categories: [], synonyms: {}, sets: [], icons: [] });
       });
     return () => {
       alive = false;
     };
   }, [ready]);
 
-  const index = useMemo(() => icons?.map((icon) => ({ icon, hay: searchText(icon) })) ?? null, [icons]);
+  const setById = useMemo(() => new Map(sets.map((set) => [set.id, set])), [sets]);
+  const categoriesById = useMemo(() => new Map((manifest?.categories ?? []).map((category) => [category.id, category])), [manifest]);
 
-  // The unified system: one entry per icon name, gathering every set/style
-  // that ships that icon.
+  const icons = useMemo(() => (manifest ? deriveIcons(manifest.icons, manifest.categories) : null), [manifest]);
+
+  const index = useMemo(
+    () => (icons && manifest ? buildIndex(icons, categoriesById, setById) : null),
+    [icons, manifest, categoriesById, setById],
+  );
+
+  // The unified system: one entry per icon name, gathering every set/style.
   const byName = useMemo(() => {
     const map = new Map<string, IconEntry[]>();
     for (const icon of icons ?? []) {
@@ -99,31 +122,43 @@ export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; tota
     return map;
   }, [icons]);
 
-  // A spread of icons for the decorative wall behind the hero.
-  const wall = useMemo(() => {
-    if (!icons?.length) return [];
-    const count = 168;
-    const step = Math.max(1, Math.floor(icons.length / count));
-    const picked: IconEntry[] = [];
-    for (let i = 0; i < icons.length && picked.length < count; i += step) picked.push(icons[i]);
-    return picked;
+  const categoryCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const icon of icons ?? []) for (const id of icon.categories) counts.set(id, (counts.get(id) ?? 0) + 1);
+    return counts;
   }, [icons]);
 
+  const topCategories = useMemo(
+    () => (manifest?.categories ?? []).filter((category) => !category.parent && (categoryCounts.get(category.id) ?? 0) > 0),
+    [manifest, categoryCounts],
+  );
+
+  const deferredQuery = useDeferredValue(query);
+
+  // Search first (semantic expansion, ranked), then the filters.
+  const searched = useMemo(() => {
+    if (!index || !icons || !manifest) return null;
+    if (!deferredQuery.trim()) return icons;
+    const exact = searchIcons(index, deferredQuery, manifest.synonyms);
+    return exact.length > 0 ? exact : fuzzySearch(index, deferredQuery);
+  }, [index, icons, manifest, deferredQuery]);
+
   const filtered = useMemo(() => {
-    if (!index) return null;
-    const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    return index
-      .filter(({ icon, hay }) => (!activeSet || icon.set === activeSet) && words.every((word) => hay.includes(word)))
-      .map(({ icon }) => icon);
-  }, [index, query, activeSet]);
+    if (!searched) return null;
+    return searched.filter(
+      (icon) =>
+        (!activeSet || icon.set === activeSet) &&
+        (!activeCategory || icon.categories.some((id) => id === activeCategory || categoriesById.get(id)?.parent === activeCategory)) &&
+        (activeStyle === "all" || styleBucket(icon.variant) === activeStyle),
+    );
+  }, [searched, activeSet, activeCategory, activeStyle, categoriesById]);
 
   useEffect(() => {
     setVisible(PAGE);
-  }, [query, activeSet]);
+  }, [deferredQuery, activeSet, activeCategory, activeStyle]);
 
   const loadMore = useCallback(() => setVisible((count) => count + PAGE), []);
 
-  // Infinite scroll: the sentinel only exists while there is more to show.
   useEffect(() => {
     const element = sentinelRef.current;
     if (!element || !filtered || visible >= filtered.length) return;
@@ -137,7 +172,6 @@ export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; tota
     return () => observer.disconnect();
   }, [filtered, visible, loadMore]);
 
-  // "/" or Cmd/Ctrl+K focuses the search field, as in the reference app.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
@@ -152,7 +186,6 @@ export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; tota
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // A click anywhere outside the command bar closes its menus.
   useEffect(() => {
     if (!openMenu) return;
     const onDown = (event: PointerEvent) => {
@@ -169,8 +202,9 @@ export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; tota
   }, [toast]);
 
   const shown = filtered?.slice(0, visible) ?? null;
-  const setById = useMemo(() => new Map(sets.map((set) => [set.id, set])), [sets]);
   const activeSetInfo = activeSet ? setById.get(activeSet) : undefined;
+  const activeCategoryInfo = activeCategory ? categoriesById.get(activeCategory) : undefined;
+  const activeStyleInfo = STYLE_OPTIONS.find((option) => option.id === activeStyle);
 
   return (
     <div className="app">
@@ -184,13 +218,7 @@ export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; tota
           </a>
         </nav>
         <div className="site-actions">
-          <a
-            className="icon-button"
-            href="https://github.com/DeepanshuK2002/iconbox"
-            target="_blank"
-            rel="noreferrer"
-            aria-label="Iconbox on GitHub"
-          >
+          <a className="icon-button" href="https://github.com/DeepanshuK2002/iconbox" target="_blank" rel="noreferrer" aria-label="Iconbox on GitHub">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.73.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
             </svg>
@@ -201,11 +229,6 @@ export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; tota
 
       <main id="top">
         <section className="hero">
-          <div className="icon-wall" aria-hidden="true">
-            {wall.map((icon) => (
-              <span key={icon.id} className="wall-glyph" style={{ "--icon-url": `url("${basePath}/icons/${icon.id}.svg")` } as React.CSSProperties} />
-            ))}
-          </div>
           <div className="hero-inner">
             <h1 className="hero-title">
               Browse {numberFormat.format(totals.icons)} icons.
@@ -215,7 +238,7 @@ export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; tota
               Make it yours.
             </h1>
             <p className="hero-sub">
-              Search every open-source set, switch between styles and sets, then tune the size and colour right here.
+              Search every open-source set by name, category or meaning, then filter by library and style.
             </p>
 
             <form className="commandbar" role="search" ref={controlsRef} onSubmit={(event) => event.preventDefault()}>
@@ -227,7 +250,7 @@ export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; tota
                 <input
                   ref={inputRef}
                   type="search"
-                  placeholder="Search"
+                  placeholder="Search icons, categories, meanings"
                   aria-label="Search icons"
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
@@ -282,6 +305,38 @@ export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; tota
               <span className="command-sep" />
 
               <div className="command-control">
+                <button type="button" className="command-button" aria-haspopup="listbox" aria-expanded={openMenu === "style"} onClick={() => setOpenMenu(openMenu === "style" ? null : "style")}>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M12 3v18M3 12h18" />
+                    <circle cx="12" cy="12" r="9" />
+                  </svg>
+                  <span className="command-value">{activeStyleInfo?.label ?? "All styles"}</span>
+                  <Chevron />
+                </button>
+                {openMenu === "style" && (
+                  <div className="menu command-menu narrow" role="listbox" aria-label="Icon style">
+                    <div className="menu-head">Filter by style</div>
+                    {STYLE_OPTIONS.map((option) => (
+                      <button
+                        key={option.id}
+                        className="menu-item"
+                        role="option"
+                        aria-selected={activeStyle === option.id}
+                        onClick={() => {
+                          setActiveStyle(option.id);
+                          setOpenMenu(null);
+                        }}
+                      >
+                        <span className="menu-item-set">{option.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <span className="command-sep" />
+
+              <div className="command-control">
                 <button type="button" className="command-button" aria-haspopup="listbox" aria-expanded={openMenu === "size"} onClick={() => setOpenMenu(openMenu === "size" ? null : "size")}>
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                     <rect x="4" y="4" width="16" height="16" rx="2" />
@@ -304,22 +359,9 @@ export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; tota
               <span className="command-sep" />
 
               <div className="command-control swatches" role="group" aria-label="Preview colour">
-                <button
-                  className="swatch compact"
-                  data-active={gridColor === null || undefined}
-                  style={{ background: "var(--systemPrimary)" }}
-                  aria-label="Default colour"
-                  onClick={() => setGridColor(null)}
-                />
+                <button className="swatch compact" data-active={gridColor === null || undefined} style={{ background: "var(--systemPrimary)" }} aria-label="Default colour" onClick={() => setGridColor(null)} />
                 {GRID_COLORS.map((hex) => (
-                  <button
-                    key={hex}
-                    className="swatch compact"
-                    data-active={gridColor === hex || undefined}
-                    style={{ background: hex }}
-                    aria-label={`Colour ${hex}`}
-                    onClick={() => setGridColor(hex)}
-                  />
+                  <button key={hex} className="swatch compact" data-active={gridColor === hex || undefined} style={{ background: hex }} aria-label={`Colour ${hex}`} onClick={() => setGridColor(hex)} />
                 ))}
               </div>
             </form>
@@ -327,13 +369,46 @@ export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; tota
         </section>
 
         <section className="catalog" id="icons">
+          <div className="cat-row" role="navigation" aria-label="Categories">
+            <button className="cat-chip" data-active={activeCategory === null || undefined} onClick={() => setActiveCategory(null)}>
+              All icons
+            </button>
+            {topCategories.map((category: Category) => (
+              <button
+                key={category.id}
+                className="cat-chip"
+                data-active={activeCategory === category.id || undefined}
+                onClick={() => setActiveCategory(activeCategory === category.id ? null : category.id)}
+              >
+                {category.label}
+                <span className="cat-count">{numberFormat.format(categoryCounts.get(category.id) ?? 0)}</span>
+              </button>
+            ))}
+          </div>
+
           <div className="catalog-meta">
             {filtered ? (
               <>
                 <span className="catalog-count">{numberFormat.format(filtered.length)} icons</span>
+                {activeCategoryInfo && (
+                  <button className="chip" onClick={() => setActiveCategory(null)} title="Clear the category filter">
+                    {activeCategoryInfo.label}
+                    <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
+                      <path d="M6 6l12 12M18 6L6 18" />
+                    </svg>
+                  </button>
+                )}
                 {activeSetInfo && (
                   <button className="chip" onClick={() => setActiveSet(null)} title="Clear the set filter">
                     {activeSetInfo.label}
+                    <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
+                      <path d="M6 6l12 12M18 6L6 18" />
+                    </svg>
+                  </button>
+                )}
+                {activeStyle !== "all" && (
+                  <button className="chip" onClick={() => setActiveStyle("all")} title="Clear the style filter">
+                    {activeStyleInfo?.label}
                     <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
                       <path d="M6 6l12 12M18 6L6 18" />
                     </svg>
@@ -394,14 +469,17 @@ export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; tota
             <div className="empty">
               <p className="t-title2">No icons match</p>
               <p>
-                Nothing matches {query ? <>&ldquo;{query}&rdquo;</> : "this filter"}
-                {activeSetInfo ? ` in ${activeSetInfo.label}` : ""}.
+                Nothing matches {query ? <>&ldquo;{query}&rdquo;</> : "these filters"}
+                {activeCategoryInfo ? ` in ${activeCategoryInfo.label}` : ""}
+                {activeSetInfo ? ` from ${activeSetInfo.label}` : ""}.
               </p>
               <button
                 className="button"
                 onClick={() => {
                   setQuery("");
                   setActiveSet(null);
+                  setActiveCategory(null);
+                  setActiveStyle("all");
                 }}
               >
                 Clear filters
@@ -424,8 +502,8 @@ export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; tota
           ))}
         </ul>
         <p className="fine">
-          Every icon is compiled from an openly licensed package and keeps its set&rsquo;s license and attribution. Paid and proprietary sets
-          are rejected at compile time, so nothing here is ever behind a price tag.
+          Every icon is compiled from an openly licensed package and keeps its set&rsquo;s license and attribution. Paid and proprietary sets are
+          rejected at compile time, so nothing here is ever behind a price tag.
         </p>
       </footer>
 
@@ -435,6 +513,7 @@ export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; tota
           set={setById.get(selected.set)}
           peers={byName.get(selected.name) ?? [selected]}
           setsById={setById}
+          categories={selected.categories.map((id) => categoriesById.get(id)?.label ?? id)}
           onSelect={setSelected}
           onClose={() => setSelected(null)}
           onToast={setToast}

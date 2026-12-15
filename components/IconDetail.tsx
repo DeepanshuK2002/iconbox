@@ -21,6 +21,7 @@ export default function IconDetail({
   set,
   peers,
   setsById,
+  categories,
   onSelect,
   onClose,
   onToast,
@@ -30,6 +31,8 @@ export default function IconDetail({
   /** Every icon with the same name, across all sets and styles. */
   peers: IconEntry[];
   setsById: Map<string, IconSet>;
+  /** Human labels of the icon's categories. */
+  categories: string[];
   onSelect: (icon: IconEntry) => void;
   onClose: () => void;
   onToast: (message: string) => void;
@@ -132,6 +135,15 @@ export default function IconDetail({
             {icon.variant && <span className="tag">{icon.variant}</span>}
             {set && <span className="tag">{set.license}</span>}
           </div>
+          {categories.length > 0 && (
+            <div className="detail-meta detail-categories">
+              {categories.map((label) => (
+                <span key={label} className="tag">
+                  {label}
+                </span>
+              ))}
+            </div>
+          )}
           <div className="detail-meta">
             {set && (
               <a href={set.source} target="_blank" rel="noreferrer">
