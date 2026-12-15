@@ -20,9 +20,16 @@ app/                      the Next.js site (fully static export)
 components/               catalog, search, icon detail dialog
 ```
 
-Only sets whose npm-declared license is on the allowlist (MIT, ISC, Apache-2.0,
-CC0, CC-BY, MPL-2.0, OFL, ...) are compiled. Missing, proprietary or
-non-commercial licenses are rejected.
+Sources are either raw SVG packages or Iconify JSON collections
+(`format: 'iconify'`, whose `info.json` carries the license).
+
+Every icon comes from a package that declares an open-source license. The
+compiler reads that declaration (npm metadata or the Iconify collection's
+`info.json`) and skips anything not on the allowlist (MIT, ISC, Apache-2.0,
+CC0, CC-BY, CC-BY-SA, MPL-2.0, OFL, ...). Missing, proprietary or
+non-commercial licenses are rejected, so the "free + paid" libraries on the
+registry contribute only their free, openly licensed set. Sets with no open
+SVG/Iconify package (for example Apple's SF Symbols) are never included.
 
 ## Development
 

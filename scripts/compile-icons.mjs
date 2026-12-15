@@ -122,15 +122,41 @@ async function packageFiles(pkg) {
   return value;
 }
 
+// Declared licenses are written in many shapes; map the common ones to SPDX.
+const LICENSE_ALIASES = [
+  [/apache[-\s]*(license[-\s]*)?2(\.0)?/i, 'Apache-2.0'],
+  [/cc[-\s]*0[-\s]*1(\.0)?/i, 'CC0-1.0'],
+  [/cc[-\s]*by[-\s]*sa[-\s]*4(\.0)?/i, 'CC-BY-SA-4.0'],
+  [/cc[-\s]*by[-\s]*4(\.0)?/i, 'CC-BY-4.0'],
+  [/cc[-\s]*by[-\s]*3(\.0)?/i, 'CC-BY-3.0'],
+  [/^mit$/i, 'MIT'],
+  [/^isc$/i, 'ISC'],
+  [/bsd[-\s]*3/i, 'BSD-3-Clause'],
+  [/bsd[-\s]*2/i, 'BSD-2-Clause'],
+  [/mpl[-\s]*2/i, 'MPL-2.0'],
+  [/ofl[-\s]*1/i, 'OFL-1.1'],
+  [/unlicense/i, 'Unlicense'],
+];
+
+function normalizeLicense(text) {
+  const trimmed = (text ?? '').trim();
+  for (const [pattern, spdx] of LICENSE_ALIASES) if (pattern.test(trimmed)) return spdx;
+  return trimmed;
+}
+
 function licenseOf(meta) {
   const raw = meta.license;
   let text = '';
   if (typeof raw === 'string') text = raw;
   else if (raw && typeof raw === 'object') text = raw.type ?? '';
+  if (!text.trim()) return 'UNKNOWN';
   // "(MIT OR Apache-2.0)" -> first allowlisted candidate
   const tokens = text.replace(/[()]/g, ' ').split(/\s+(?:OR|AND)\s+|\s+/).map((s) => s.trim()).filter(Boolean);
-  for (const token of tokens) if (OPEN_LICENSES.has(token)) return token;
-  return text.trim() || 'UNKNOWN';
+  for (const token of tokens) {
+    const normalized = normalizeLicense(token);
+    if (OPEN_LICENSES.has(normalized)) return normalized;
+  }
+  return normalizeLicense(text);
 }
 
 function licenseAllowed(license) {
@@ -213,47 +239,85 @@ async function main() {
     const id = setSlug(source.label);
     try {
       const { meta, files } = await packageFiles(source.pkg);
-      const license = licenseOf(meta);
-      const prefix = source.root ? `package/${source.root.replace(/^\/+|\/+$/g, '')}/` : 'package/';
-      const svgs = [...files.entries()]
-        .filter(([name]) => name.startsWith(prefix) && name.toLowerCase().endsWith('.svg'))
-        .map(([name, data]) => ({ rel: name.slice(prefix.length), data }))
-        .filter(({ rel }) => (!source.include || source.include.test(rel)) && (!source.exclude || source.exclude.test(rel)))
-        .sort((a, b) => a.rel.localeCompare(b.rel));
 
-      if (inspect) {
-        console.log(`${source.label}  [${source.pkg}@${meta.version}]  license: ${license}  svgs: ${svgs.length}`);
-        const dirs = new Map();
-        for (const { rel } of svgs) {
-          const parts = rel.split('/');
-          const key = parts.slice(0, Math.min(2, parts.length - 1)).join('/') || '(root files)';
-          dirs.set(key, (dirs.get(key) ?? 0) + 1);
+      // Collect the set's icons: raw .svg files, or an Iconify collection
+      // (icons.json bodies + info.json license metadata).
+      let license = licenseOf(meta);
+      let licenseText = null;
+      let entries = [];
+
+      if (source.format === 'iconify') {
+        const info = JSON.parse(files.get('package/info.json')?.toString('utf8') ?? '{}');
+        const collection = JSON.parse(files.get('package/icons.json')?.toString('utf8') ?? '{}');
+        if (info.license?.spdx) license = normalizeLicense(info.license.spdx);
+        licenseText =
+          `${source.label} icons\nLicense: ${info.license?.title ?? license}` +
+          `${info.license?.url ? `\n${info.license.url}` : ''}\nGathered via Iconify (https://iconify.design).\n`;
+        const width = collection.width ?? 16;
+        const height = collection.height ?? 16;
+        entries = Object.entries(collection.icons ?? {}).map(([name, icon]) => ({
+          variant: '',
+          name,
+          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${icon.width ?? width} ${icon.height ?? height}">${icon.body}</svg>`,
+        }));
+
+        if (inspect) {
+          console.log(`${source.label}  [${source.pkg}@${meta.version}]  license: ${license}  icons: ${entries.length}`);
+          console.log(`    sample: ${entries.slice(0, 4).map((entry) => entry.name).join(', ')}\n`);
+          continue;
         }
-        for (const [dir, count] of [...dirs.entries()].sort()) console.log(`    ${dir}: ${count}`);
-        console.log('');
-        continue;
+      } else {
+        const prefix = source.root ? `package/${source.root.replace(/^\/+|\/+$/g, '')}/` : 'package/';
+        const svgs = [...files.entries()]
+          .filter(([name]) => name.startsWith(prefix) && name.toLowerCase().endsWith('.svg'))
+          .map(([name, data]) => ({ rel: name.slice(prefix.length), data }))
+          .filter(({ rel }) => (!source.include || source.include.test(rel)) && (!source.exclude || source.exclude.test(rel)))
+          .sort((a, b) => a.rel.localeCompare(b.rel));
+
+        if (inspect) {
+          console.log(`${source.label}  [${source.pkg}@${meta.version}]  license: ${license}  svgs: ${svgs.length}`);
+          const dirs = new Map();
+          for (const { rel } of svgs) {
+            const parts = rel.split('/');
+            const key = parts.slice(0, Math.min(2, parts.length - 1)).join('/') || '(root files)';
+            dirs.set(key, (dirs.get(key) ?? 0) + 1);
+          }
+          for (const [dir, count] of [...dirs.entries()].sort()) console.log(`    ${dir}: ${count}`);
+          console.log('');
+          continue;
+        }
+
+        const licenseEntry = [...files.entries()].find(([name]) => /^package\/(license|licence|copying)(\.|$)/i.test(name));
+        if (licenseEntry) licenseText = licenseEntry[1].toString('utf8');
+
+        entries = svgs.map(({ rel, data }) => {
+          const segments = rel.split('/');
+          const file = segments.pop().replace(/\.svg$/i, '');
+          return {
+            variant: segments.map(slug).filter((segment) => segment && segment !== 'svg').join('/'),
+            name: slug(file) || 'icon',
+            svg: data.toString('utf8'),
+          };
+        });
       }
 
       if (!licenseAllowed(license)) {
         console.warn(`SKIP ${source.label}: license "${license}" is not open source\n`);
         continue;
       }
-      if (svgs.length === 0) {
-        console.warn(`SKIP ${source.label}: no SVGs found under "${prefix}"\n`);
+      if (entries.length === 0) {
+        console.warn(`SKIP ${source.label}: no icons found\n`);
         continue;
       }
 
       const usedIds = new Set();
       let count = 0;
-      for (const { rel, data } of svgs) {
-        const raw = data.toString('utf8');
-        const svg = ensureRoot(normalizeColors(sanitizeSvg(raw)));
+      for (const entry of entries) {
+        const svg = ensureRoot(normalizeColors(sanitizeSvg(entry.svg)));
         if (!svg) continue;
 
-        const segments = rel.split('/');
-        const file = segments.pop().replace(/\.svg$/i, '');
-        const variant = segments.map(slug).filter(Boolean).join('/');
-        const name = slug(file) || 'icon';
+        const variant = entry.variant;
+        const name = slug(entry.name) || 'icon';
         let iconId = `${id}/${variant ? `${variant}/` : ''}${name}`;
         if (usedIds.has(iconId)) {
           let n = 2;
@@ -271,10 +335,9 @@ async function main() {
       }
 
       // Keep the set's license text next to its icons for attribution.
-      const licenseEntry = [...files.entries()].find(([name]) => /^package\/(license|licence|copying)(\.|$)/i.test(name));
-      if (licenseEntry) {
+      if (licenseText) {
         await mkdir(join(ICON_DIR, id), { recursive: true });
-        await writeFile(join(ICON_DIR, id, 'LICENSE.txt'), licenseEntry[1].toString('utf8'));
+        await writeFile(join(ICON_DIR, id, 'LICENSE.txt'), licenseText);
       }
 
       const repo = typeof meta.repository === 'string' ? meta.repository : meta.repository?.url;
