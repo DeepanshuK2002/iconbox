@@ -5,6 +5,8 @@ pulls openly licensed icon sets from npm, normalizes every SVG, and builds a
 searchable catalog. Paid and proprietary sets can never enter it: the compiler
 checks each package's license against an allowlist and skips anything else.
 
+**Live site: [https://deepanshuk2002.github.io/iconbox/](https://deepanshuk2002.github.io/iconbox/)**
+
 The interface borrows its design language (tokens, type scale, glass materials,
 spring curves) from [SpotyHi](https://github.com/SpotyHi/SpotyHi-Windows).
 
