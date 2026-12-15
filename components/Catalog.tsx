@@ -7,10 +7,20 @@ import IconDetail from "./IconDetail";
 
 const PAGE = 144;
 const numberFormat = new Intl.NumberFormat("en");
+const SIZES = [20, 24, 28, 32, 40, 48];
+const GRID_COLORS = ["#34c759", "#0a84ff", "#ff453a", "#ff9f0a", "#bf5af2", "#ffffff"];
 
 /** The words an icon can be found by: set, variant and name, split up. */
 function searchText(icon: IconEntry): string {
   return `${icon.id} ${icon.variant}`.replace(/[/_.-]+/g, " ").toLowerCase();
+}
+
+function Chevron() {
+  return (
+    <svg className="chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
 }
 
 function ThemeToggle() {
@@ -52,8 +62,12 @@ export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; tota
   const [visible, setVisible] = useState(PAGE);
   const [selected, setSelected] = useState<IconEntry | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [gridSize, setGridSize] = useState(28);
+  const [gridColor, setGridColor] = useState<string | null>(null);
+  const [openMenu, setOpenMenu] = useState<"set" | "size" | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
+  const controlsRef = useRef<HTMLFormElement>(null);
 
   // The icon index is a static file next to the icons; fetch it once.
   useEffect(() => {
@@ -84,6 +98,16 @@ export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; tota
       else map.set(icon.name, [icon]);
     }
     return map;
+  }, [icons]);
+
+  // A spread of icons for the decorative wall behind the hero.
+  const wall = useMemo(() => {
+    if (!icons?.length) return [];
+    const count = 168;
+    const step = Math.max(1, Math.floor(icons.length / count));
+    const picked: IconEntry[] = [];
+    for (let i = 0; i < icons.length && picked.length < count; i += step) picked.push(icons[i]);
+    return picked;
   }, [icons]);
 
   const filtered = useMemo(() => {
@@ -123,10 +147,21 @@ export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; tota
         event.preventDefault();
         inputRef.current?.focus();
       }
+      if (event.key === "Escape") setOpenMenu(null);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+
+  // A click anywhere outside the command bar closes its menus.
+  useEffect(() => {
+    if (!openMenu) return;
+    const onDown = (event: PointerEvent) => {
+      if (!controlsRef.current?.contains(event.target as Node)) setOpenMenu(null);
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [openMenu]);
 
   useEffect(() => {
     if (!toast) return;
@@ -139,84 +174,163 @@ export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; tota
   const activeSetInfo = activeSet ? setById.get(activeSet) : undefined;
 
   return (
-    <div className="shell">
-      <aside className="sidebar">
-        <div className="brand">
+    <div className="app">
+      <header className="site-nav">
+        <a className="brand" href="#top">
           <span className="brand-mark" aria-hidden="true">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
               <path strokeLinecap="round" d="M3.304 6.132A4 4 0 0 1 7.209 3h9.582a4 4 0 0 1 3.905 3.132l.147.662a24 24 0 0 1 0 10.412l-.147.662A4 4 0 0 1 16.791 21H7.21a4 4 0 0 1-3.905-3.132l-.147-.662a24 24 0 0 1 0-10.412z" />
               <path d="M2.5 13h6.338c0 1 .973 3 3.405 3s3.406-2 3.406-3H21.5" />
             </svg>
           </span>
           <span className="brand-name">Iconbox</span>
-        </div>
-        <p className="brand-tag">Every open-source icon, one place</p>
-
-        <nav className="nav" aria-label="Icon sets">
-          <button className="nav-item" data-active={activeSet === null || undefined} onClick={() => setActiveSet(null)}>
-            <span className="dot" />
-            All icons
-            <span className="count">{numberFormat.format(totals.icons)}</span>
-          </button>
-          {sets.map((set) => (
-            <button key={set.id} className="nav-item" data-active={activeSet === set.id || undefined} onClick={() => setActiveSet(set.id)}>
-              <span className="dot" />
-              {set.label}
-              <span className="count">{numberFormat.format(set.count)}</span>
-            </button>
-          ))}
+        </a>
+        <nav className="site-links" aria-label="Primary">
+          <a href="#icons" className="active">
+            Icons
+          </a>
+          <a href="#about">About</a>
+          <a href="https://github.com/DeepanshuK2002/iconbox" target="_blank" rel="noreferrer" className="hide-sm">
+            GitHub
+          </a>
         </nav>
-
-        <div className="sidebar-foot">
-          <span className="badge">100% open source</span>
-          <span>Only openly licensed sets are compiled in. No paid icons, ever.</span>
+        <div className="site-actions">
+          <ThemeToggle />
         </div>
-      </aside>
+      </header>
 
-      <main className="main">
-        <header className="topbar">
-          <div className="topbar-row">
-            <div className="topbar-title">
-              <h1>Icons</h1>
-              <span className="topbar-sub">
-                {numberFormat.format(totals.icons)} icons from {totals.sets} open-source sets
-              </span>
-            </div>
-            <span className="topbar-spacer" />
-            <ThemeToggle />
+      <main id="top">
+        <section className="hero">
+          <div className="icon-wall" aria-hidden="true">
+            {wall.map((icon) => (
+              <span key={icon.id} className="wall-glyph" style={{ "--icon-url": `url("${basePath}/icons/${icon.id}.svg")` } as React.CSSProperties} />
+            ))}
           </div>
-          <form className="search" role="search" onSubmit={(event) => event.preventDefault()}>
-            <svg className="leading" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3.5-3.5" />
-            </svg>
-            <input
-              ref={inputRef}
-              type="search"
-              placeholder="Search icons, sets, variants"
-              aria-label="Search icons"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              spellCheck={false}
-              autoComplete="off"
-            />
-            {query ? (
-              <button type="button" className="clear" aria-label="Clear search" onClick={() => setQuery("")}>
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round">
-                  <path d="M6 6l12 12M18 6L6 18" />
-                </svg>
-              </button>
-            ) : (
-              <kbd>/</kbd>
-            )}
-          </form>
-        </header>
+          <div className="hero-inner">
+            <h1 className="hero-title">
+              Browse {numberFormat.format(totals.icons)} icons.
+              <br />
+              Find the right one.
+              <br />
+              Make it yours.
+            </h1>
+            <p className="hero-sub">
+              Search every open-source set, switch between styles and sets, then tune the size and colour right here.
+            </p>
 
-        <section className="catalog">
+            <form className="commandbar" role="search" ref={controlsRef} onSubmit={(event) => event.preventDefault()}>
+              <div className="command-field">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-3.5-3.5" />
+                </svg>
+                <input
+                  ref={inputRef}
+                  type="search"
+                  placeholder="Search"
+                  aria-label="Search icons"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  spellCheck={false}
+                  autoComplete="off"
+                />
+                {query ? (
+                  <button type="button" className="command-clear" aria-label="Clear search" onClick={() => setQuery("")}>
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round">
+                      <path d="M6 6l12 12M18 6L6 18" />
+                    </svg>
+                  </button>
+                ) : (
+                  <kbd>Ctrl K</kbd>
+                )}
+              </div>
+
+              <span className="command-sep" />
+
+              <div className="command-control">
+                <button type="button" className="command-button" aria-haspopup="listbox" aria-expanded={openMenu === "set"} onClick={() => setOpenMenu(openMenu === "set" ? null : "set")}>
+                  <span className="swatch-dot" style={{ background: "var(--keyColor)" }} />
+                  <span className="command-value">{activeSetInfo?.label ?? "All sets"}</span>
+                  <Chevron />
+                </button>
+                {openMenu === "set" && (
+                  <div className="menu command-menu" role="listbox" aria-label="Icon set">
+                    <div className="menu-head">Filter by set</div>
+                    <button className="menu-item" role="option" aria-selected={activeSet === null} onClick={() => { setActiveSet(null); setOpenMenu(null); }}>
+                      <span className="menu-item-set">All sets</span>
+                      <span className="menu-item-license">{numberFormat.format(totals.icons)}</span>
+                    </button>
+                    {sets.map((set) => (
+                      <button
+                        key={set.id}
+                        className="menu-item"
+                        role="option"
+                        aria-selected={activeSet === set.id}
+                        onClick={() => {
+                          setActiveSet(set.id);
+                          setOpenMenu(null);
+                        }}
+                      >
+                        <span className="menu-item-set">{set.label}</span>
+                        <span className="menu-item-license">{numberFormat.format(set.count)}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <span className="command-sep" />
+
+              <div className="command-control">
+                <button type="button" className="command-button" aria-haspopup="listbox" aria-expanded={openMenu === "size"} onClick={() => setOpenMenu(openMenu === "size" ? null : "size")}>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                    <rect x="4" y="4" width="16" height="16" rx="2" />
+                  </svg>
+                  <span className="command-value">{gridSize}px</span>
+                  <Chevron />
+                </button>
+                {openMenu === "size" && (
+                  <div className="menu command-menu narrow" role="listbox" aria-label="Preview size">
+                    <div className="menu-head">Preview size</div>
+                    {SIZES.map((size) => (
+                      <button key={size} className="menu-item" role="option" aria-selected={gridSize === size} onClick={() => { setGridSize(size); setOpenMenu(null); }}>
+                        <span className="menu-item-set">{size}px</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <span className="command-sep" />
+
+              <div className="command-control swatches" role="group" aria-label="Preview colour">
+                <button
+                  className="swatch compact"
+                  data-active={gridColor === null || undefined}
+                  style={{ background: "var(--systemPrimary)" }}
+                  aria-label="Default colour"
+                  onClick={() => setGridColor(null)}
+                />
+                {GRID_COLORS.map((hex) => (
+                  <button
+                    key={hex}
+                    className="swatch compact"
+                    data-active={gridColor === hex || undefined}
+                    style={{ background: hex }}
+                    aria-label={`Colour ${hex}`}
+                    onClick={() => setGridColor(hex)}
+                  />
+                ))}
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <section className="catalog" id="icons">
           <div className="catalog-meta">
             {filtered ? (
               <>
-                <span>{numberFormat.format(filtered.length)} icons</span>
+                <span className="catalog-count">{numberFormat.format(filtered.length)} icons</span>
                 {activeSetInfo && (
                   <button className="chip" onClick={() => setActiveSet(null)} title="Clear the set filter">
                     {activeSetInfo.label}
@@ -236,7 +350,7 @@ export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; tota
 
           {shown && shown.length > 0 && (
             <>
-              <div className="grid">
+              <div className="grid" style={{ "--glyph-size": `${gridSize}px`, "--grid-color": gridColor ?? undefined } as React.CSSProperties}>
                 {shown.map((icon) => (
                   <button
                     key={icon.id}
@@ -245,11 +359,7 @@ export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; tota
                     data-unified={(byName.get(icon.name)?.length ?? 0) > 1 || undefined}
                     onClick={() => setSelected(icon)}
                   >
-                    <span
-                      className="tile-glyph"
-                      style={{ "--icon-url": `url("${basePath}/icons/${icon.id}.svg")` } as React.CSSProperties}
-                      aria-hidden="true"
-                    />
+                    <span className="tile-glyph" style={{ "--icon-url": `url("${basePath}/icons/${icon.id}.svg")` } as React.CSSProperties} aria-hidden="true" />
                     <span className="tile-name">{icon.name}</span>
                   </button>
                 ))}
@@ -299,51 +409,51 @@ export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; tota
             </div>
           )}
         </section>
-
-        <footer className="attribution" id="about">
-          <h2>About</h2>
-          <p className="about-text">
-            Iconbox gathers the internet&rsquo;s open-source icon sets into one searchable catalog. Every icon keeps its original license and
-            attribution, and paid or proprietary sets are never compiled in.
-          </p>
-          <ul className="about-links">
-            <li>
-              <a href="https://github.com/DeepanshuK2002/iconbox" target="_blank" rel="noreferrer">
-                Iconbox on GitHub
-              </a>
-              <span>the source of this site</span>
-            </li>
-            <li>
-              <a href="https://github.com/SpotyHi/SpotyHi-Windows" target="_blank" rel="noreferrer">
-                SpotyHi
-              </a>
-              <span>the design language this interface borrows</span>
-            </li>
-            <li>
-              <a href="https://github.com/andrewtavis/sf-symbols-online" target="_blank" rel="noreferrer">
-                sf-symbols-online
-              </a>
-              <span>Apple&rsquo;s SF Symbols, browsable - proprietary, so not part of this catalog</span>
-            </li>
-          </ul>
-
-          <h2 className="attribution-heading">Attribution</h2>
-          <ul className="set-list">
-            {sets.map((set) => (
-              <li key={set.id}>
-                <a href={set.source} target="_blank" rel="noreferrer">
-                  {set.label}
-                </a>
-                <span className="license">{set.license}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="fine">
-            Every icon is compiled from an openly licensed package and keeps its set&rsquo;s license and attribution. Paid and proprietary
-            sets are rejected at compile time, so nothing here is ever behind a price tag.
-          </p>
-        </footer>
       </main>
+
+      <footer className="attribution" id="about">
+        <h2>About</h2>
+        <p className="about-text">
+          Iconbox gathers the internet&rsquo;s open-source icon sets into one searchable catalog. Every icon keeps its original license and
+          attribution, and paid or proprietary sets are never compiled in.
+        </p>
+        <ul className="about-links">
+          <li>
+            <a href="https://github.com/DeepanshuK2002/iconbox" target="_blank" rel="noreferrer">
+              Iconbox on GitHub
+            </a>
+            <span>the source of this site</span>
+          </li>
+          <li>
+            <a href="https://github.com/SpotyHi/SpotyHi-Windows" target="_blank" rel="noreferrer">
+              SpotyHi
+            </a>
+            <span>the design language this interface borrows</span>
+          </li>
+          <li>
+            <a href="https://github.com/andrewtavis/sf-symbols-online" target="_blank" rel="noreferrer">
+              sf-symbols-online
+            </a>
+            <span>Apple&rsquo;s SF Symbols, browsable - proprietary, so not part of this catalog</span>
+          </li>
+        </ul>
+
+        <h2 className="attribution-heading">Attribution</h2>
+        <ul className="set-list">
+          {sets.map((set) => (
+            <li key={set.id}>
+              <a href={set.source} target="_blank" rel="noreferrer">
+                {set.label}
+              </a>
+              <span className="license">{set.license}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="fine">
+          Every icon is compiled from an openly licensed package and keeps its set&rsquo;s license and attribution. Paid and proprietary sets
+          are rejected at compile time, so nothing here is ever behind a price tag.
+        </p>
+      </footer>
 
       {selected && (
         <IconDetail
