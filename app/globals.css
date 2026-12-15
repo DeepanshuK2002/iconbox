@@ -270,17 +270,6 @@ a {
   flex: none;
 }
 
-.brand-mark {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  background: var(--keyColor);
-  color: #fff;
-  box-shadow: inset 0 0 0 0.5px var(--containerInnerStroke);
-}
-
 .brand-name {
   font: var(--title-2-emphasized);
   letter-spacing: -0.01em;
@@ -843,45 +832,6 @@ a {
   letter-spacing: 0.06em;
   color: var(--systemTertiary);
   margin-bottom: 10px;
-}
-
-.attribution .attribution-heading {
-  margin-top: 24px;
-}
-
-.about-text {
-  max-width: 620px;
-  font: var(--body-tall);
-  color: var(--systemSecondary);
-}
-
-.about-links {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin-top: 10px;
-  list-style: none;
-}
-
-.about-links li {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  flex-wrap: wrap;
-  font: var(--callout);
-}
-
-.about-links a {
-  font: var(--callout-emphasized);
-  color: var(--systemPrimary);
-}
-
-.about-links a:hover {
-  color: var(--keyColor);
-}
-
-.about-links span {
-  color: var(--systemTertiary);
 }
 
 .set-list {
