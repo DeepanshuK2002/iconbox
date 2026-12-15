@@ -5,6 +5,7 @@ import { basePath } from "@/lib/basePath";
 import { buildIndex, deriveIcons, fuzzySearch, searchIcons } from "@/lib/search";
 import type { Category, IconEntry, IconSet, Manifest } from "@/lib/types";
 import IconDetail from "./IconDetail";
+import UiIcon from "./UiIcon";
 
 const PAGE = 144;
 const numberFormat = new Intl.NumberFormat("en");
@@ -29,14 +30,6 @@ function styleBucket(variant: string): Exclude<StyleId, "all"> | "other" {
   return v ? "other" : "plain";
 }
 
-function Chevron() {
-  return (
-    <svg className="chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="m6 9 6 6 6-6" />
-    </svg>
-  );
-}
-
 function ThemeToggle() {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
 
@@ -55,15 +48,7 @@ function ThemeToggle() {
 
   return (
     <button className="icon-button" onClick={toggle} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} appearance`}>
-      {theme === "dark" ? (
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" />
-        </svg>
-      ) : (
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
-        </svg>
-      )}
+      <UiIcon name={theme === "dark" ? "moon" : "sunMax"} />
     </button>
   );
 }
@@ -79,10 +64,12 @@ export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; tota
   const [toast, setToast] = useState<string | null>(null);
   const [gridSize, setGridSize] = useState(28);
   const [gridColor, setGridColor] = useState<string | null>(null);
-  const [openMenu, setOpenMenu] = useState<"set" | "style" | "size" | null>(null);
+  const [openMenu, setOpenMenu] = useState<"category" | "style" | "size" | null>(null);
+  const [navMenuOpen, setNavMenuOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const controlsRef = useRef<HTMLFormElement>(null);
+  const navRef = useRef<HTMLDivElement>(null);
 
   // The manifest holds every icon plus the taxonomy and synonym map; fetch once.
   useEffect(() => {
@@ -180,7 +167,10 @@ export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; tota
         event.preventDefault();
         inputRef.current?.focus();
       }
-      if (event.key === "Escape") setOpenMenu(null);
+      if (event.key === "Escape") {
+        setOpenMenu(null);
+        setNavMenuOpen(false);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -194,6 +184,15 @@ export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; tota
     document.addEventListener("pointerdown", onDown);
     return () => document.removeEventListener("pointerdown", onDown);
   }, [openMenu]);
+
+  useEffect(() => {
+    if (!navMenuOpen) return;
+    const onDown = (event: PointerEvent) => {
+      if (!navRef.current?.contains(event.target as Node)) setNavMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [navMenuOpen]);
 
   useEffect(() => {
     if (!toast) return;
@@ -216,6 +215,44 @@ export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; tota
           <a href="#icons" className="active">
             Icons
           </a>
+          <div className="nav-menu-wrap" ref={navRef}>
+            <button className="nav-more" aria-haspopup="listbox" aria-expanded={navMenuOpen} onClick={() => setNavMenuOpen((open) => !open)}>
+              More
+              <UiIcon name="chevron" size={9} strokeWidth={2.8} />
+            </button>
+            {navMenuOpen && (
+              <div className="menu nav-menu" role="listbox" aria-label="Icon sets">
+                <div className="menu-head">Icon sets</div>
+                <button
+                  className="menu-item"
+                  role="option"
+                  aria-selected={activeSet === null}
+                  onClick={() => {
+                    setActiveSet(null);
+                    setNavMenuOpen(false);
+                  }}
+                >
+                  <span className="menu-item-set">All sets</span>
+                  <span className="menu-item-license">{numberFormat.format(totals.icons)}</span>
+                </button>
+                {sets.map((set) => (
+                  <button
+                    key={set.id}
+                    className="menu-item"
+                    role="option"
+                    aria-selected={activeSet === set.id}
+                    onClick={() => {
+                      setActiveSet(set.id);
+                      setNavMenuOpen(false);
+                    }}
+                  >
+                    <span className="menu-item-set">{set.label}</span>
+                    <span className="menu-item-license">{numberFormat.format(set.count)}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </nav>
         <div className="site-actions">
           <a className="icon-button" href="https://github.com/DeepanshuK2002/iconbox" target="_blank" rel="noreferrer" aria-label="Iconbox on GitHub">
@@ -243,10 +280,7 @@ export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; tota
 
             <form className="commandbar" role="search" ref={controlsRef} onSubmit={(event) => event.preventDefault()}>
               <div className="command-field">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-                  <circle cx="11" cy="11" r="7" />
-                  <path d="m20 20-3.5-3.5" />
-                </svg>
+                <UiIcon name="search" size={15} strokeWidth={2.2} />
                 <input
                   ref={inputRef}
                   type="search"
@@ -259,9 +293,7 @@ export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; tota
                 />
                 {query ? (
                   <button type="button" className="command-clear" aria-label="Clear search" onClick={() => setQuery("")}>
-                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round">
-                      <path d="M6 6l12 12M18 6L6 18" />
-                    </svg>
+                    <UiIcon name="xmarkCircleFill" size={16} />
                   </button>
                 ) : (
                   <kbd>Ctrl K</kbd>
@@ -271,31 +303,39 @@ export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; tota
               <span className="command-sep" />
 
               <div className="command-control">
-                <button type="button" className="command-button" aria-haspopup="listbox" aria-expanded={openMenu === "set"} onClick={() => setOpenMenu(openMenu === "set" ? null : "set")}>
-                  <span className="swatch-dot" style={{ background: "var(--keyColor)" }} />
-                  <span className="command-value">{activeSetInfo?.label ?? "All sets"}</span>
-                  <Chevron />
+                <button type="button" className="command-button" aria-haspopup="listbox" aria-expanded={openMenu === "category"} onClick={() => setOpenMenu(openMenu === "category" ? null : "category")}>
+                  <UiIcon name="grid" size={13} strokeWidth={1.8} />
+                  <span className="command-value">{activeCategoryInfo?.label ?? "All categories"}</span>
+                  <UiIcon name="chevron" size={10} className="chevron" />
                 </button>
-                {openMenu === "set" && (
-                  <div className="menu command-menu" role="listbox" aria-label="Icon set">
-                    <div className="menu-head">Filter by set</div>
-                    <button className="menu-item" role="option" aria-selected={activeSet === null} onClick={() => { setActiveSet(null); setOpenMenu(null); }}>
-                      <span className="menu-item-set">All sets</span>
+                {openMenu === "category" && (
+                  <div className="menu command-menu" role="listbox" aria-label="Category">
+                    <div className="menu-head">Filter by category</div>
+                    <button
+                      className="menu-item"
+                      role="option"
+                      aria-selected={activeCategory === null}
+                      onClick={() => {
+                        setActiveCategory(null);
+                        setOpenMenu(null);
+                      }}
+                    >
+                      <span className="menu-item-set">All categories</span>
                       <span className="menu-item-license">{numberFormat.format(totals.icons)}</span>
                     </button>
-                    {sets.map((set) => (
+                    {topCategories.map((category) => (
                       <button
-                        key={set.id}
+                        key={category.id}
                         className="menu-item"
                         role="option"
-                        aria-selected={activeSet === set.id}
+                        aria-selected={activeCategory === category.id}
                         onClick={() => {
-                          setActiveSet(set.id);
+                          setActiveCategory(category.id);
                           setOpenMenu(null);
                         }}
                       >
-                        <span className="menu-item-set">{set.label}</span>
-                        <span className="menu-item-license">{numberFormat.format(set.count)}</span>
+                        <span className="menu-item-set">{category.label}</span>
+                        <span className="menu-item-license">{numberFormat.format(categoryCounts.get(category.id) ?? 0)}</span>
                       </button>
                     ))}
                   </div>
@@ -306,12 +346,9 @@ export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; tota
 
               <div className="command-control">
                 <button type="button" className="command-button" aria-haspopup="listbox" aria-expanded={openMenu === "style"} onClick={() => setOpenMenu(openMenu === "style" ? null : "style")}>
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M12 3v18M3 12h18" />
-                    <circle cx="12" cy="12" r="9" />
-                  </svg>
+                  <UiIcon name="sliders" size={13} strokeWidth={1.8} />
                   <span className="command-value">{activeStyleInfo?.label ?? "All styles"}</span>
-                  <Chevron />
+                  <UiIcon name="chevron" size={10} className="chevron" />
                 </button>
                 {openMenu === "style" && (
                   <div className="menu command-menu narrow" role="listbox" aria-label="Icon style">
@@ -338,11 +375,9 @@ export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; tota
 
               <div className="command-control">
                 <button type="button" className="command-button" aria-haspopup="listbox" aria-expanded={openMenu === "size"} onClick={() => setOpenMenu(openMenu === "size" ? null : "size")}>
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                    <rect x="4" y="4" width="16" height="16" rx="2" />
-                  </svg>
+                  <UiIcon name="resize" size={13} strokeWidth={1.8} />
                   <span className="command-value">{gridSize}px</span>
-                  <Chevron />
+                  <UiIcon name="chevron" size={10} className="chevron" />
                 </button>
                 {openMenu === "size" && (
                   <div className="menu command-menu narrow" role="listbox" aria-label="Preview size">

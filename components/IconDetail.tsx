@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { basePath } from "@/lib/basePath";
 import type { IconEntry, IconSet } from "@/lib/types";
+import UiIcon from "./UiIcon";
 
 const SWATCHES = ["#34c759", "#0a84ff", "#ff453a", "#ff9f0a", "#bf5af2", "#ffffff"];
 
@@ -203,10 +204,7 @@ function ColorPopover({
           aria-label="Copy hex colour"
           onClick={() => navigator.clipboard?.writeText(hex).catch(() => {})}
         >
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="9" y="9" width="12" height="12" rx="2" />
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-          </svg>
+          <UiIcon name="copy" size={12} strokeWidth={1.8} />
         </button>
       </div>
     </div>
@@ -350,9 +348,7 @@ export default function IconDetail({
           dangerouslySetInnerHTML={{ __html: renderedSvg }}
         />
         <button ref={closeRef} className="icon-button detail-preview-close" aria-label="Close" onClick={onClose}>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
-            <path d="M6 6l12 12M18 6L6 18" />
-          </svg>
+          <UiIcon name="xmark" size={15} strokeWidth={2.2} />
         </button>
 
         <div className="detail-body">
@@ -389,9 +385,7 @@ export default function IconDetail({
                   {icon.variant ? ` / ${icon.variant}` : ""}
                 </span>
                 <span className="picker-count">{sortedPeers.length}</span>
-                <svg className="chevron" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="m6 9 6 6 6-6" />
-                </svg>
+                <UiIcon name="chevron" size={11} className="chevron" strokeWidth={2.6} />
               </button>
               {variantsOpen && (
                 <div className="menu" role="listbox" aria-label={`${icon.name} in every set`}>
@@ -414,11 +408,7 @@ export default function IconDetail({
                         <span className="menu-item-set">{peerSet?.label ?? peer.set}</span>
                         {peer.variant && <span className="tag">{peer.variant}</span>}
                         <span className="menu-item-license">{peerSet?.license}</span>
-                        {peer.id === icon.id && (
-                          <svg className="tick-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                            <path d="M4 12l5 5L20 6" />
-                          </svg>
-                        )}
+                        {peer.id === icon.id && <UiIcon name="checkmark" size={12} className="tick-icon" strokeWidth={3.2} />}
                       </button>
                     );
                   })}

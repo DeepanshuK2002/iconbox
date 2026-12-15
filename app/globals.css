@@ -298,6 +298,40 @@ a {
   color: var(--systemPrimary);
 }
 
+/* The "More" dropdown in the top bar: the icon-set filter lives here. */
+.nav-menu-wrap {
+  position: relative;
+}
+
+.nav-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: var(--radius-nav-item);
+  font: var(--body-emphasized);
+  color: var(--systemSecondary);
+  transition: background-color 0.1s ease-in, color 0.1s ease-in;
+}
+
+.nav-more:hover,
+.nav-more[aria-expanded='true'] {
+  background: var(--tracklistHoverColor);
+  color: var(--systemPrimary);
+}
+
+.nav-more .chevron {
+  color: var(--systemTertiary);
+}
+
+.nav-menu {
+  top: calc(100% + 10px);
+  left: 50%;
+  right: auto;
+  margin-left: -130px;
+  width: 260px;
+}
+
 .site-actions {
   display: flex;
   align-items: center;
@@ -359,28 +393,32 @@ a {
   align-items: center;
   width: min(780px, 100%);
   margin-top: 26px;
-  padding: 6px;
+  padding: 5px;
   border-radius: var(--radius-pill);
-  background: var(--systemQuinary);
-  border: 1px solid var(--searchBarBorderColor);
+  background: var(--segmentedControlBG);
   text-align: left;
+  transition: box-shadow 0.12s ease-in;
+}
+
+.commandbar:focus-within {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--keyColor) 30%, transparent);
 }
 
 .command-field {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   flex: 1;
   min-width: 110px;
-  padding: 0 8px 0 10px;
+  padding: 0 6px 0 12px;
   color: var(--systemSecondary);
 }
 
 .command-field input {
   flex: 1;
   min-width: 0;
-  height: 36px;
+  height: 38px;
   border: 0;
   background: transparent;
   outline: none;
@@ -411,11 +449,12 @@ a {
   flex: none;
   display: grid;
   place-items: center;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--systemTertiary);
-  color: var(--pageBG);
+  color: var(--systemTertiary);
+  transition: color 0.1s ease-in;
+}
+
+.command-clear:hover {
+  color: var(--systemPrimary);
 }
 
 .command-sep {
