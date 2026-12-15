@@ -10,6 +10,9 @@ const nextConfig: NextConfig = {
   // Project pages live under https://<user>.github.io/<repo>/, set at build
   // time by the deploy workflow. Empty locally and on custom domains.
   basePath: basePath || undefined,
+  // /install/ exports as install/index.html, which GitHub Pages serves at both
+  // /install and /install/.
+  trailingSlash: true,
 };
 
 export default nextConfig;

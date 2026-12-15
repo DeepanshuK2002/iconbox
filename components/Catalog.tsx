@@ -7,6 +7,9 @@ import type { IconEntry, IconSet, Manifest } from "@/lib/types";
 import IconDetail from "./IconDetail";
 import IconTile from "./IconTile";
 import ColorPopover from "./ColorPicker";
+import GitHubIcon from "./GitHubIcon";
+import StyleGlyph from "./StyleGlyph";
+import ThemeToggle from "./ThemeToggle";
 import UiIcon from "./UiIcon";
 
 const PAGE = 144;
@@ -52,52 +55,6 @@ function styleOf(icon: IconEntry): StyleId {
   // Unstyled sets are line-drawn by default, so they count as outline.
   if (!icon.variant || has("outline") || has("outlined") || has("regular") || has("line") || has("light") || has("thin") || has("stroke")) return "outline";
   return "plain";
-}
-
-function ThemeToggle() {
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
-
-  useEffect(() => {
-    setTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
-  }, []);
-
-  const toggle = () => {
-    const next = theme === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    try {
-      localStorage.setItem("iconbox:theme", next);
-    } catch {}
-    setTheme(next);
-  };
-
-  return (
-    <button className="icon-button" onClick={toggle} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} appearance`}>
-      <UiIcon name={theme === "dark" ? "moon" : "sunMax"} />
-    </button>
-  );
-}
-
-/** The little style previews in the style menu; Duotone is the stacked pair. */
-function StyleGlyph({ id }: { id: StyleId }) {
-  if (id === "colored") return <span className="style-glyph style-glyph-colored" aria-hidden="true" />;
-  return (
-    <span className="style-glyph" aria-hidden="true">
-      <svg width="16" height="16" viewBox="0 0 24 24">
-        {id === "duotone" ? (
-          <>
-            <rect x="10" y="10" width="11" height="11" rx="3" fill="currentColor" opacity="0.25" />
-            <rect x="3" y="3" width="12.5" height="12.5" rx="3.5" fill="currentColor" />
-          </>
-        ) : id === "filled" ? (
-          <rect x="4" y="4" width="16" height="16" rx="4" fill="currentColor" />
-        ) : id === "outline" ? (
-          <rect x="4.75" y="4.75" width="14.5" height="14.5" rx="4" fill="none" stroke="currentColor" strokeWidth="2" />
-        ) : (
-          <rect x="4.75" y="4.75" width="14.5" height="14.5" rx="4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeDasharray="2.5 2.5" />
-        )}
-      </svg>
-    </span>
-  );
 }
 
 export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; totals: { icons: number; sets: number }; ready: boolean }) {
@@ -369,7 +326,17 @@ export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; tota
                 <UiIcon name="chevron" size={9} strokeWidth={2.8} />
               </button>
               {navMenu === "sets" && (
-                <div className="menu nav-menu" role="listbox" aria-label="Icon sets">
+                <div className="menu nav-menu" role="listbox" aria-label="More">
+                  <a className="menu-item" href={`${basePath}/install/`}>
+                    <span className="menu-item-set">Install</span>
+                  </a>
+                  <a className="menu-item" href={`${basePath}/features/`}>
+                    <span className="menu-item-set">Features</span>
+                  </a>
+                  <a className="menu-item" href={`${basePath}/about/`}>
+                    <span className="menu-item-set">About</span>
+                  </a>
+                  <div className="menu-sep" role="separator" />
                   <div className="menu-head">Icon sets</div>
                   <button
                     className="menu-item"
@@ -403,9 +370,7 @@ export default function Catalog({ sets, totals, ready }: { sets: IconSet[]; tota
             </div>
           </div>
           <a className="icon-button" href="https://github.com/DeepanshuK2002/iconbox" target="_blank" rel="noreferrer" aria-label="Iconbox on GitHub">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.73.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
-            </svg>
+            <GitHubIcon />
           </a>
           <ThemeToggle />
         </div>
