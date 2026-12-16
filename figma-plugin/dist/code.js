@@ -15,9 +15,10 @@ figma.ui.onmessage = (message) => {
 
 /**
  * Drop an SVG on the current page, centred in the viewport at the requested
- * size (or its authored size when size is null).
+ * size (or its authored size when size is null). The settings panel decides
+ * whether the new node is selected and locked.
  */
-function insert({ svg, name, size }) {
+function insert({ svg, name, size, lock, select }) {
   try {
     const node = figma.createNodeFromSvg(svg);
     node.name = name;
@@ -29,8 +30,11 @@ function insert({ svg, name, size }) {
     const center = figma.viewport.center;
     node.x = Math.round(center.x - node.width / 2);
     node.y = Math.round(center.y - node.height / 2);
-    figma.currentPage.selection = [node];
-    figma.viewport.scrollAndZoomIntoView([node]);
+    if (select !== false) {
+      figma.currentPage.selection = [node];
+      figma.viewport.scrollAndZoomIntoView([node]);
+    }
+    if (lock) node.locked = true;
     figma.notify(`Inserted ${name}`, { timeout: 1500 });
   } catch (error) {
     figma.notify(`Could not insert ${name}: ${error.message}`, { error: true });

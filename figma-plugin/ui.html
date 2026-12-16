@@ -33,7 +33,17 @@
         -webkit-font-smoothing: antialiased;
       }
 
-      /* Slim top bar: the brand mark on the left, close on the right. */
+      button {
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: 0;
+        padding: 0;
+        cursor: pointer;
+      }
+
+      /* -- Top bar --------------------------------------------------------- */
+
       .topbar {
         display: flex;
         align-items: center;
@@ -47,31 +57,44 @@
         object-fit: contain;
       }
 
-      .close {
+      .icon-button {
         display: grid;
         place-items: center;
         width: 24px;
         height: 24px;
-        margin-left: auto;
         border-radius: 6px;
         color: var(--muted);
-        cursor: pointer;
       }
 
-      .close:hover {
+      .icon-button:hover {
         background: var(--panel-hover);
         color: var(--text);
       }
 
-      .search-wrap {
-        position: relative;
-        padding: 8px 14px 8px;
+      .topbar .icon-button {
+        margin-left: auto;
       }
 
-      .search-wrap svg {
+      /* -- Search + style + colour ----------------------------------------- */
+
+      .toolbar {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+      }
+
+      .search-field {
+        position: relative;
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+      }
+
+      .search-field svg {
         position: absolute;
-        top: 17px;
-        left: 24px;
+        left: 10px;
         width: 13px;
         height: 13px;
         color: var(--muted);
@@ -104,6 +127,191 @@
         color: var(--muted);
       }
 
+      select {
+        min-width: 0;
+        height: 32px;
+        padding: 0 6px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--panel);
+        color: var(--text);
+        font: inherit;
+        font-size: 10px;
+        outline: none;
+      }
+
+      select:focus {
+        border-color: var(--accent);
+      }
+
+      .style-select {
+        width: 86px;
+        flex: none;
+      }
+
+      .color-anchor {
+        position: relative;
+        flex: none;
+      }
+
+      .color-button {
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+      }
+
+      .color-button:hover,
+      .color-button[aria-expanded="true"] {
+        border-color: var(--muted);
+      }
+
+      .color-dot {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.2);
+      }
+
+      /* -- Colour popover -------------------------------------------------- */
+
+      .popover {
+        position: absolute;
+        top: calc(100% + 6px);
+        right: 0;
+        z-index: 10;
+        width: 232px;
+        padding: 10px;
+        border-radius: 10px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        box-shadow: 0 12px 40px rgb(0 0 0 / 0.45);
+      }
+
+      .popover[hidden] {
+        display: none;
+      }
+
+      .popover-head {
+        display: flex;
+        align-items: center;
+        margin-bottom: 8px;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+      }
+
+      .text-button {
+        margin-left: auto;
+        font-size: 10px;
+        color: var(--muted);
+        text-transform: none;
+        letter-spacing: 0;
+      }
+
+      .text-button:hover {
+        color: var(--text);
+      }
+
+      .wells {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 8px;
+      }
+
+      .well {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 7px;
+        border-radius: 7px;
+        background: var(--panel);
+        font-size: 10px;
+        color: var(--muted);
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .well[data-active="true"] {
+        box-shadow: inset 0 0 0 1px var(--accent);
+        color: var(--text);
+      }
+
+      .well[hidden] {
+        display: none;
+      }
+
+      input[type="color"] {
+        width: 18px;
+        height: 18px;
+        padding: 0;
+        border: 0;
+        border-radius: 5px;
+        background: none;
+        cursor: pointer;
+        flex: none;
+      }
+
+      input[type="color"]::-webkit-color-swatch-wrapper {
+        padding: 0;
+      }
+
+      input[type="color"]::-webkit-color-swatch {
+        border: 1px solid var(--border);
+        border-radius: 5px;
+      }
+
+      input[type="color"]:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+
+      .swatch-grid {
+        display: grid;
+        grid-template-columns: repeat(10, 1fr);
+        gap: 3px;
+      }
+
+      .swatch-grid button {
+        aspect-ratio: 1;
+        border-radius: 4px;
+        box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.22);
+      }
+
+      .swatch-grid button:hover {
+        transform: scale(1.15);
+      }
+
+      .opacity-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 10px;
+        padding-top: 8px;
+        border-top: 1px solid var(--border);
+        font-size: 10px;
+        color: var(--muted);
+      }
+
+      .opacity-row[hidden] {
+        display: none;
+      }
+
+      .opacity-row input {
+        flex: 1;
+        min-width: 0;
+        accent-color: var(--accent);
+      }
+
+      /* -- Meta + results -------------------------------------------------- */
+
       .meta {
         display: flex;
         align-items: center;
@@ -119,138 +327,6 @@
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
-      }
-
-      select {
-        min-width: 0;
-        height: 26px;
-        padding: 0 6px;
-        border: 1px solid var(--border);
-        border-radius: 6px;
-        background: var(--panel);
-        color: var(--text);
-        font: inherit;
-        font-size: 10px;
-        outline: none;
-      }
-
-      select:focus {
-        border-color: var(--accent);
-      }
-
-      /* Stroke + size, above the grid. */
-      .settings {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding: 2px 14px 8px;
-        font-size: 10px;
-        color: var(--muted);
-      }
-
-      .settings input[type="range"] {
-        flex: 1;
-        min-width: 0;
-        accent-color: var(--accent);
-      }
-
-      .settings select {
-        width: 58px;
-        flex: none;
-      }
-
-      .value-button {
-        min-width: 36px;
-        padding: 3px 6px;
-        border-radius: 5px;
-        background: var(--panel);
-        color: var(--text);
-        font: inherit;
-        font-size: 10px;
-        cursor: pointer;
-        text-align: right;
-        font-variant-numeric: tabular-nums;
-      }
-
-      .value-button:hover {
-        background: var(--panel-hover);
-      }
-
-      /* Colour layers + original, above the grid. */
-      .colors {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding: 0 14px 10px;
-        font-size: 10px;
-        color: var(--muted);
-      }
-
-      .well {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-        cursor: pointer;
-        user-select: none;
-      }
-
-      input[type="color"] {
-        width: 20px;
-        height: 20px;
-        padding: 0;
-        border: 0;
-        border-radius: 6px;
-        background: none;
-        cursor: pointer;
-      }
-
-      input[type="color"]::-webkit-color-swatch-wrapper {
-        padding: 0;
-      }
-
-      input[type="color"]::-webkit-color-swatch {
-        border: 1px solid var(--border);
-        border-radius: 6px;
-      }
-
-      input[type="color"]:disabled {
-        opacity: 0.35;
-        cursor: default;
-      }
-
-      .swap {
-        width: 20px;
-        height: 20px;
-        border-radius: 5px;
-        color: var(--muted);
-        font-size: 11px;
-        line-height: 1;
-        cursor: pointer;
-      }
-
-      .swap:hover {
-        background: var(--panel-hover);
-        color: var(--text);
-      }
-
-      .opacity {
-        flex: 1;
-        min-width: 40px;
-        accent-color: var(--accent);
-      }
-
-      .check {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        cursor: pointer;
-        user-select: none;
-        white-space: nowrap;
-      }
-
-      .check input {
-        margin: 0;
-        accent-color: var(--accent);
       }
 
       .results {
@@ -277,13 +353,10 @@
         gap: 7px;
         min-width: 0;
         padding: 12px 4px 8px;
-        border: 0;
         border-radius: 9px;
         background: var(--panel);
         color: var(--muted);
-        font: inherit;
-        cursor: pointer;
-        transition: background-color 0.1s ease-in, color 0.1s ease-in;
+        transition: background-color 0.1s ease-in, color 0.1s ease-in, box-shadow 0.1s ease-in;
       }
 
       .tile:hover {
@@ -291,11 +364,12 @@
         color: var(--text);
       }
 
-      .tile:active {
-        background: color-mix(in srgb, var(--accent) 22%, var(--panel));
+      .tile.selected {
+        background: var(--panel-hover);
+        color: var(--text);
+        box-shadow: inset 0 0 0 1.5px var(--accent);
       }
 
-      /* Real SVG previews, rendered through the colour engine. */
       .thumb {
         display: grid;
         place-items: center;
@@ -325,7 +399,7 @@
       }
 
       .status {
-        padding: 0 14px 8px;
+        padding: 0 14px 6px;
         font-size: 10px;
         color: var(--muted);
       }
@@ -333,29 +407,213 @@
       .status[hidden] {
         display: none;
       }
+
+      /* -- Bottom bar ------------------------------------------------------ */
+
+      .bottombar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 7px 14px;
+        border-top: 1px solid var(--border);
+        font-size: 10px;
+        color: var(--muted);
+      }
+
+      .version {
+        flex: none;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .feedback {
+        margin: 0 auto;
+        color: var(--muted);
+        text-decoration: none;
+      }
+
+      .feedback:hover {
+        color: var(--text);
+      }
+
+      .insert-button {
+        padding: 4px 10px;
+        border-radius: 6px;
+        background: var(--accent);
+        color: #fff;
+        font-size: 10px;
+        font-weight: 600;
+      }
+
+      .insert-button:disabled {
+        background: var(--panel);
+        color: var(--muted);
+        cursor: default;
+      }
+
+      /* -- Settings panel -------------------------------------------------- */
+
+      .settings {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        display: flex;
+        flex-direction: column;
+        background: var(--bg);
+      }
+
+      .settings[hidden] {
+        display: none;
+      }
+
+      .settings-head {
+        display: flex;
+        align-items: center;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .settings-head h2 {
+        flex: 1;
+        margin: 0;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+
+      .settings-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 4px 16px 24px;
+      }
+
+      .settings-body h3 {
+        margin: 16px 0 4px;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+      }
+
+      .setting-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 0;
+        border-bottom: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+        font-size: 11px;
+      }
+
+      .setting-label {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .setting-row input[type="range"] {
+        width: 96px;
+        flex: none;
+        accent-color: var(--accent);
+      }
+
+      .setting-row select {
+        width: 64px;
+        height: 26px;
+        flex: none;
+      }
+
+      .setting-value {
+        width: 40px;
+        flex: none;
+        text-align: right;
+        font-size: 10px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .value-button {
+        min-width: 36px;
+        padding: 3px 6px;
+        border-radius: 5px;
+        background: var(--panel);
+        color: var(--text);
+        font-size: 10px;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .value-button:hover {
+        background: var(--panel-hover);
+      }
+
+      /* iOS-style switch */
+      .switch {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 32px;
+        height: 20px;
+        flex: none;
+        margin: 0;
+        border-radius: 999px;
+        background: var(--border);
+        position: relative;
+        cursor: pointer;
+        transition: background-color 0.15s ease-in;
+      }
+
+      .switch::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #fff;
+        transition: transform 0.15s ease-in;
+      }
+
+      .switch:checked {
+        background: var(--accent);
+      }
+
+      .switch:checked::after {
+        transform: translateX(12px);
+      }
+
+      .reset-button {
+        width: 100%;
+        margin-top: 20px;
+        padding: 8px;
+        border-radius: 7px;
+        background: var(--panel);
+        color: var(--text);
+        font-size: 11px;
+      }
+
+      .reset-button:hover {
+        background: var(--panel-hover);
+      }
     </style>
   </head>
   <body>
     <div class="topbar">
       <img class="logo" src="__BRAND_LOGO__" alt="Iconbox" />
-      <button class="close" id="close" aria-label="Close plugin" title="Close">
+      <button class="icon-button" id="close" aria-label="Close plugin" title="Close">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
           <path d="M6 6l12 12M18 6 6 18" />
         </svg>
       </button>
     </div>
 
-    <div class="search-wrap">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
-        <circle cx="10.8" cy="10.8" r="6.3" />
-        <path d="m15.4 15.4 5.1 5.1" />
-      </svg>
-      <input id="search" type="search" placeholder="Search icons, categories, meanings" spellcheck="false" autocomplete="off" disabled />
-    </div>
-
-    <div class="meta">
-      <span id="result-meta">Loading the catalog…</span>
-      <select id="style" aria-label="Style filter">
+    <div class="toolbar">
+      <div class="search-field">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="10.8" cy="10.8" r="6.3" />
+          <path d="m15.4 15.4 5.1 5.1" />
+        </svg>
+        <input id="search" type="search" placeholder="Search icons, categories, meanings" spellcheck="false" autocomplete="off" disabled />
+      </div>
+      <select id="style" class="style-select" aria-label="Style filter">
         <option value="all">All styles</option>
         <option value="outline">Outline</option>
         <option value="filled">Filled</option>
@@ -363,38 +621,37 @@
         <option value="colored">Colored</option>
         <option value="plain">Plain</option>
       </select>
+      <div class="color-anchor">
+        <button class="color-button" id="color-button" aria-label="Colour" aria-expanded="false" aria-haspopup="dialog">
+          <span class="color-dot" id="color-dot"></span>
+        </button>
+        <div class="popover" id="color-popover" role="dialog" aria-label="Colour" hidden>
+          <div class="popover-head">
+            <span>Colour</span>
+            <button class="text-button" id="color-reset">Reset</button>
+          </div>
+          <div class="wells">
+            <label class="well" data-active="true" id="well-primary">
+              <input type="color" data-color="primary" value="#34c759" aria-label="Border colour" />
+              <span>Border</span>
+            </label>
+            <label class="well" id="well-secondary" hidden>
+              <input type="color" data-color="secondary" value="#0a84ff" aria-label="Fill colour" />
+              <span>Fill</span>
+            </label>
+          </div>
+          <div class="swatch-grid" id="swatch-grid"></div>
+          <div class="opacity-row" id="opacity-row" hidden>
+            <span>Opacity</span>
+            <input type="range" data-opacity min="0" max="100" value="100" aria-label="Fill opacity" />
+            <span class="setting-value" data-opacity-value>100%</span>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <div class="settings">
-      <span>Stroke</span>
-      <input type="range" id="stroke" min="1" max="5" step="0.5" value="2" aria-label="Stroke width" />
-      <button class="value-button" id="stroke-value" title="Reset to the authored stroke width">Auto</button>
-      <span>Size</span>
-      <select id="size" aria-label="Icon size">
-        <option value="">Auto</option>
-        <option value="16">16</option>
-        <option value="20">20</option>
-        <option value="24">24</option>
-        <option value="32">32</option>
-        <option value="48">48</option>
-      </select>
-    </div>
-
-    <div class="colors">
-      <label class="well" title="Border colour">
-        <input type="color" id="primary" value="#34c759" />
-        Border
-      </label>
-      <button class="swap" id="swap" title="Swap Border and Fill">&#8646;</button>
-      <label class="well" title="Fill colour - applies to two-tone icons">
-        <input type="color" id="secondary" value="#0a84ff" />
-        Fill
-      </label>
-      <input type="range" class="opacity" id="opacity" min="0" max="100" value="100" aria-label="Fill opacity" />
-      <label class="check" title="Keep the icon's authored colours">
-        <input type="checkbox" id="original" />
-        Original
-      </label>
+    <div class="meta">
+      <span id="result-meta">Loading the catalog…</span>
     </div>
 
     <div class="results" id="results">
@@ -404,15 +661,81 @@
 
     <p class="status" id="status" hidden></p>
 
+    <div class="bottombar">
+      <span class="version">v__PLUGIN_VERSION__</span>
+      <a class="feedback" href="https://github.com/DeepanshuK2002/iconbox/issues" target="_blank" rel="noreferrer">Send feedback</a>
+      <button class="insert-button" id="insert" disabled>Insert</button>
+      <button class="icon-button" id="settings-button" aria-label="Settings" title="Settings">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 7h12M19 7h2M3 12h4M11 12h10M3 17h10M17 17h4" />
+          <circle cx="17" cy="7" r="2" fill="currentColor" stroke="none" />
+          <circle cx="9" cy="12" r="2" fill="currentColor" stroke="none" />
+          <circle cx="15" cy="17" r="2" fill="currentColor" stroke="none" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="settings" id="settings" hidden>
+      <div class="settings-head">
+        <h2>Settings</h2>
+        <button class="icon-button" id="settings-close" aria-label="Close settings">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </div>
+      <div class="settings-body">
+        <h3>Customize</h3>
+        <div class="setting-row">
+          <span class="setting-label">Stroke width</span>
+          <input type="range" data-stroke min="1" max="5" step="0.5" value="2" aria-label="Stroke width" />
+          <button class="value-button" id="stroke-value" title="Reset to the authored stroke width">Auto</button>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">Size</span>
+          <select id="size" aria-label="Icon size">
+            <option value="">Auto</option>
+            <option value="16">16</option>
+            <option value="20">20</option>
+            <option value="24">24</option>
+            <option value="32">32</option>
+            <option value="48">48</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">Fill opacity</span>
+          <input type="range" data-opacity min="0" max="100" value="100" aria-label="Fill opacity" />
+          <span class="setting-value" data-opacity-value>100%</span>
+        </div>
+        <label class="setting-row">
+          <span class="setting-label">Original colours</span>
+          <input type="checkbox" class="switch" data-toggle="original" aria-label="Original colours" />
+        </label>
+
+        <h3>Insert</h3>
+        <label class="setting-row">
+          <span class="setting-label">Lock layers</span>
+          <input type="checkbox" class="switch" id="lock" aria-label="Lock layers" />
+        </label>
+        <label class="setting-row">
+          <span class="setting-label">Select on insert</span>
+          <input type="checkbox" class="switch" id="select-frame" checked aria-label="Select on insert" />
+        </label>
+
+        <button class="reset-button" id="settings-reset">Reset settings</button>
+      </div>
+    </div>
+
     <script>
       /*__SEARCH_ENGINE__*/
       /*__SVG_ENGINE__*/
 
       (() => {
         const { deriveIcons, buildIndex, searchIcons, fuzzySearch } = SearchEngine;
-        const { renderSvg } = SvgEngine;
+        const { analyseSvg, renderSvg } = SvgEngine;
 
         const CDN = "https://deepanshuk2002.github.io/iconbox";
+        const DEFAULTS = { primary: "#34c759", secondary: "#0a84ff", secondaryOpacity: null, original: false, strokeWidth: null, size: null, lock: false, selectOnInsert: true };
 
         const els = {
           search: document.getElementById("search"),
@@ -421,16 +744,27 @@
           resultMeta: document.getElementById("result-meta"),
           status: document.getElementById("status"),
           style: document.getElementById("style"),
-          stroke: document.getElementById("stroke"),
-          strokeValue: document.getElementById("stroke-value"),
           size: document.getElementById("size"),
-          primary: document.getElementById("primary"),
-          secondary: document.getElementById("secondary"),
-          swap: document.getElementById("swap"),
-          opacity: document.getElementById("opacity"),
-          original: document.getElementById("original"),
+          colorButton: document.getElementById("color-button"),
+          colorDot: document.getElementById("color-dot"),
+          colorPopover: document.getElementById("color-popover"),
+          colorReset: document.getElementById("color-reset"),
+          wellPrimary: document.getElementById("well-primary"),
+          wellSecondary: document.getElementById("well-secondary"),
+          opacityRow: document.getElementById("opacity-row"),
+          swatchGrid: document.getElementById("swatch-grid"),
+          strokeValue: document.getElementById("stroke-value"),
+          insert: document.getElementById("insert"),
           close: document.getElementById("close"),
+          settings: document.getElementById("settings"),
+          settingsButton: document.getElementById("settings-button"),
+          settingsClose: document.getElementById("settings-close"),
+          settingsReset: document.getElementById("settings-reset"),
+          lock: document.getElementById("lock"),
+          selectFrame: document.getElementById("select-frame"),
         };
+
+        const state = { ...DEFAULTS, activeWell: "primary", selected: null };
 
         let manifest = null;
         let icons = [];
@@ -438,12 +772,6 @@
         let categoriesById = new Map();
         let query = "";
         let matches = [];
-        let primary = "#34c759";
-        let secondary = "#0a84ff";
-        let secondaryOpacity = null;
-        let original = false;
-        let strokeWidth = null;
-        let size = null;
         let timer = 0;
 
         // Raw SVGs are immutable; keep them across searches.
@@ -462,9 +790,11 @@
             icons = deriveIcons(manifest.icons ?? [], manifest.categories ?? []);
             index = buildIndex(icons, categoriesById, setsById);
 
+            buildSwatches();
             els.search.disabled = false;
             els.search.focus();
             apply();
+            syncControls();
             setStatus("");
           } catch (error) {
             setStatus(`Could not load the catalog (${error.message}). Check the CDN and network access.`);
@@ -485,11 +815,11 @@
 
         function options() {
           return {
-            mode: original ? "original" : "auto",
-            primary: original ? null : primary,
-            secondary: original ? null : secondary,
-            secondaryOpacity: original ? null : secondaryOpacity,
-            strokeWidth,
+            mode: state.original ? "original" : "auto",
+            primary: state.original ? null : state.primary,
+            secondary: state.original ? null : state.secondary,
+            secondaryOpacity: state.original ? null : state.secondaryOpacity,
+            strokeWidth: state.strokeWidth,
           };
         }
 
@@ -514,9 +844,14 @@
           for (const icon of list) {
             const button = document.createElement("button");
             button.className = "tile";
+            button.dataset.id = icon.id;
             button.title = `${icon.id}${icon.categories.length ? `\n${icon.categories.map((id) => categoriesById.get(id)?.label ?? id).join(", ")}` : ""}`;
-            button.innerHTML = `<span class="thumb" data-id="${icon.id}"></span><span class="name">${icon.name}</span>`;
-            button.addEventListener("click", () => insert(icon));
+            button.innerHTML = `<span class="thumb"></span><span class="name">${icon.name}</span>`;
+            button.addEventListener("click", () => select(icon, button));
+            button.addEventListener("dblclick", () => {
+              select(icon, button);
+              insertSelected();
+            });
             fragment.appendChild(button);
             paint(icon.id, button.querySelector(".thumb"));
           }
@@ -526,6 +861,7 @@
           els.resultMeta.textContent = query.trim()
             ? `${matches.length.toLocaleString("en")} matches${matches.length > 60 ? " - showing the first 60" : ""}`
             : `${matches.length.toLocaleString("en")} icons`;
+          if (state.selected) markSelected();
         }
 
         async function svgFor(id) {
@@ -552,16 +888,49 @@
 
         /** Re-render visible tiles after a control change (no refetch). */
         function repaint() {
-          for (const element of document.querySelectorAll(".thumb[data-id]")) {
-            paint(element.dataset.id, element);
+          for (const element of document.querySelectorAll(".thumb")) {
+            const tile = element.closest(".tile");
+            if (tile) paint(tile.dataset.id, element);
           }
         }
 
-        async function insert(icon) {
+        function select(icon, button) {
+          state.selected = icon;
+          for (const tile of document.querySelectorAll(".tile")) tile.classList.toggle("selected", tile === button);
+          updateLayers(icon);
+          syncControls();
+        }
+
+        function markSelected() {
+          for (const tile of document.querySelectorAll(".tile")) {
+            tile.classList.toggle("selected", tile.dataset.id === state.selected?.id);
+          }
+        }
+
+        /** Show the Fill well and opacity bar only for two-tone icons. */
+        async function updateLayers(icon) {
+          let twoTone = false;
+          try {
+            const analysis = analyseSvg(await svgFor(icon.id));
+            twoTone = analysis.kind === "duotone" || analysis.disc;
+          } catch {}
+          els.wellSecondary.hidden = !twoTone;
+          els.opacityRow.hidden = !twoTone;
+          if (!twoTone) state.activeWell = "primary";
+          els.wellPrimary.dataset.active = String(state.activeWell === "primary");
+          els.wellSecondary.dataset.active = String(state.activeWell === "secondary");
+        }
+
+        async function insertSelected() {
+          const icon = state.selected;
+          if (!icon) return;
           try {
             const svg = await svgFor(icon.id);
             const rendered = renderSvg(svg, options());
-            parent.postMessage({ pluginMessage: { type: "insert", svg: rendered, name: icon.name, size } }, "*");
+            parent.postMessage(
+              { pluginMessage: { type: "insert", svg: rendered, name: icon.name, size: state.size, lock: state.lock, select: state.selectOnInsert } },
+              "*",
+            );
             setStatus(`Inserted ${icon.name}`);
           } catch (error) {
             setStatus(`Could not load ${icon.id} (${error.message}).`);
@@ -573,6 +942,58 @@
           els.status.hidden = !text;
         }
 
+        /** Mirror state into every bound control. */
+        function syncControls() {
+          for (const input of document.querySelectorAll('[data-color="primary"]')) {
+            input.value = state.primary;
+            input.disabled = state.original;
+          }
+          for (const input of document.querySelectorAll('[data-color="secondary"]')) {
+            input.value = state.secondary;
+            input.disabled = state.original;
+          }
+          for (const input of document.querySelectorAll("[data-opacity]")) {
+            input.value = Math.round((state.secondaryOpacity ?? 1) * 100);
+            input.disabled = state.original;
+          }
+          for (const value of document.querySelectorAll("[data-opacity-value]")) {
+            value.textContent = `${Math.round((state.secondaryOpacity ?? 1) * 100)}%`;
+          }
+          for (const input of document.querySelectorAll("[data-stroke]")) input.value = state.strokeWidth ?? 2;
+          for (const input of document.querySelectorAll('[data-toggle="original"]')) input.checked = state.original;
+          els.strokeValue.textContent = state.strokeWidth === null ? "Auto" : `${state.strokeWidth}px`;
+          els.colorDot.style.background = state.primary;
+          els.insert.disabled = !state.selected;
+          els.lock.checked = state.lock;
+          els.selectFrame.checked = state.selectOnInsert;
+        }
+
+        function buildSwatches() {
+          const colors = ["#000000", "#1c1c1e", "#3a3a3c", "#545456", "#8e8e93", "#aeaeb2", "#c7c7cc", "#e5e5ea", "#ffffff"];
+          for (const lightness of [72, 60, 48, 36, 24]) {
+            for (const hue of [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330]) {
+              colors.push(`hsl(${hue} 72% ${lightness}%)`);
+            }
+          }
+          const fragment = document.createDocumentFragment();
+          for (const color of colors) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.style.background = color;
+            button.title = color;
+            button.addEventListener("click", () => {
+              if (state.activeWell === "secondary") state.secondary = color;
+              else state.primary = color;
+              syncControls();
+              repaint();
+            });
+            fragment.appendChild(button);
+          }
+          els.swatchGrid.replaceChildren(fragment);
+        }
+
+        // -- events --------------------------------------------------------
+
         els.search.addEventListener("input", () => {
           window.clearTimeout(timer);
           timer = window.setTimeout(() => {
@@ -582,62 +1003,106 @@
         });
 
         els.search.addEventListener("keydown", (event) => {
-          if (event.key === "Enter" && matches[0]) insert(matches[0]);
+          if (event.key === "Enter") {
+            if (matches[0]) {
+              select(matches[0], document.querySelector(`.tile[data-id="${CSS.escape(matches[0].id)}"]`));
+              insertSelected();
+            }
+          }
         });
 
         els.style.addEventListener("change", apply);
 
-        els.primary.addEventListener("input", () => {
-          primary = els.primary.value;
+        document.addEventListener("input", (event) => {
+          const el = event.target;
+          if (el.matches('[data-color="primary"]')) state.primary = el.value;
+          else if (el.matches('[data-color="secondary"]')) state.secondary = el.value;
+          else if (el.matches("[data-opacity]")) state.secondaryOpacity = Number(el.value) / 100;
+          else if (el.matches("[data-stroke]")) state.strokeWidth = Number(el.value);
+          else return;
+          syncControls();
           repaint();
         });
 
-        els.secondary.addEventListener("input", () => {
-          secondary = els.secondary.value;
-          repaint();
+        document.addEventListener("change", (event) => {
+          const el = event.target;
+          if (el.matches('[data-toggle="original"]')) {
+            state.original = el.checked;
+            syncControls();
+            repaint();
+          } else if (el === els.lock) state.lock = el.checked;
+          else if (el === els.selectFrame) state.selectOnInsert = el.checked;
+          else if (el === els.size) state.size = el.value ? Number(el.value) : null;
         });
 
-        els.swap.addEventListener("click", () => {
-          [primary, secondary] = [secondary, primary];
-          els.primary.value = primary;
-          els.secondary.value = secondary;
-          repaint();
+        els.wellPrimary.addEventListener("click", () => {
+          state.activeWell = "primary";
+          els.wellPrimary.dataset.active = "true";
+          els.wellSecondary.dataset.active = "false";
         });
 
-        els.opacity.addEventListener("input", () => {
-          secondaryOpacity = Number(els.opacity.value) / 100;
-          repaint();
+        els.wellSecondary.addEventListener("click", () => {
+          state.activeWell = "secondary";
+          els.wellPrimary.dataset.active = "false";
+          els.wellSecondary.dataset.active = "true";
         });
 
-        els.original.addEventListener("change", () => {
-          original = els.original.checked;
-          els.primary.disabled = original;
-          els.secondary.disabled = original;
-          els.swap.disabled = original;
-          els.opacity.disabled = original;
-          repaint();
+        els.colorButton.addEventListener("click", () => {
+          const open = els.colorPopover.hidden;
+          els.colorPopover.hidden = !open;
+          els.colorButton.setAttribute("aria-expanded", String(open));
         });
 
-        els.stroke.addEventListener("input", () => {
-          strokeWidth = Number(els.stroke.value);
-          els.strokeValue.textContent = `${strokeWidth}px`;
+        document.addEventListener("pointerdown", (event) => {
+          if (els.colorPopover.hidden) return;
+          if (!els.colorPopover.contains(event.target) && !els.colorButton.contains(event.target)) {
+            els.colorPopover.hidden = true;
+            els.colorButton.setAttribute("aria-expanded", "false");
+          }
+        });
+
+        els.colorReset.addEventListener("click", () => {
+          state.primary = DEFAULTS.primary;
+          state.secondary = DEFAULTS.secondary;
+          state.secondaryOpacity = null;
+          syncControls();
           repaint();
         });
 
         els.strokeValue.addEventListener("click", () => {
-          strokeWidth = null;
-          els.strokeValue.textContent = "Auto";
+          state.strokeWidth = null;
+          syncControls();
           repaint();
         });
 
-        els.size.addEventListener("change", () => {
-          size = els.size.value ? Number(els.size.value) : null;
+        els.insert.addEventListener("click", insertSelected);
+
+        els.settingsButton.addEventListener("click", () => {
+          els.settings.hidden = false;
+        });
+
+        els.settingsClose.addEventListener("click", () => {
+          els.settings.hidden = true;
+        });
+
+        els.settingsReset.addEventListener("click", () => {
+          Object.assign(state, DEFAULTS, { activeWell: "primary", selected: state.selected });
+          syncControls();
+          repaint();
+          els.size.value = "";
+          els.lock.checked = false;
+          els.selectFrame.checked = true;
         });
 
         els.close.addEventListener("click", () => parent.postMessage({ pluginMessage: { type: "close" } }, "*"));
 
         document.addEventListener("keydown", (event) => {
-          if (event.key === "Escape") parent.postMessage({ pluginMessage: { type: "close" } }, "*");
+          if (event.key !== "Escape") return;
+          if (!els.settings.hidden) els.settings.hidden = true;
+          else if (!els.colorPopover.hidden) {
+            els.colorPopover.hidden = true;
+            els.colorButton.setAttribute("aria-expanded", "false");
+          } else parent.postMessage({ pluginMessage: { type: "close" } }, "*");
         });
       })();
     </script>

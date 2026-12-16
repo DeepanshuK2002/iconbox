@@ -27,12 +27,15 @@ ${stripExports(await readFile('lib/svg-colors.js', 'utf8'))}
 return { analyseSvg, renderSvg, materializeSvg };
 })();`;
 
+const version = JSON.parse(await readFile('package.json', 'utf8')).version;
+
 const ui = (await readFile('figma-plugin/ui.html', 'utf8'))
   .replace('/*__SEARCH_ENGINE__*/', () => searchEngine)
   .replace('/*__SVG_ENGINE__*/', () => svgEngine)
+  .replace('__PLUGIN_VERSION__', () => version)
   .replace('__BRAND_LOGO__', () => `data:image/png;base64,${logo}`);
 
-if (ui.includes('__SEARCH_ENGINE__') || ui.includes('__SVG_ENGINE__') || ui.includes('__BRAND_LOGO__')) {
+if (ui.includes('__SEARCH_ENGINE__') || ui.includes('__SVG_ENGINE__') || ui.includes('__BRAND_LOGO__') || ui.includes('__PLUGIN_VERSION__')) {
   throw new Error('ui.html still contains assembly markers');
 }
 

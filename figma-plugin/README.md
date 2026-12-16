@@ -8,7 +8,8 @@ Search the whole Iconbox catalog inside Figma and click an icon to drop it on th
 - Searches with the site's own engine: synonyms, multi-word queries, ranked matches and typo tolerance.
 - Filters by style (outline, filled, duotone, colored, plain).
 - Renders every tile as the real SVG through the colour engine, so stroke and colour changes preview live.
-- Recolours with the site's colour engine: Border and Fill wells, fill opacity, swap, Original, plus a 1-5px stroke slider and a size picker.
+- Recolours with the site's colour engine from a swatch popover; the Fill well and opacity bar appear only for two-tone icons.
+- A settings panel holds stroke width (1-5 or Auto), size, fill opacity, Original colours, Lock layers and Select on insert.
 - Inserts the real SVG via `figma.createNodeFromSvg`, resized, centred in your viewport and selected.
 
 ## Install it (local development plugin)
@@ -41,10 +42,10 @@ That message is from Figma's generated starter template, not from Iconbox - our 
 ## Using it
 
 - Type in the search box; press **Enter** to insert the first result.
-- Pick a colour (applied to `currentColor` layers) or tick **Original** to keep the icon's authored colours.
-- Pick a size (`Auto` keeps the authored dimensions).
-- Click any icon: it lands in the centre of your viewport, selected.
-- **Esc** closes the plugin.
+- Click an icon to select it - the colour popover adapts to its layers - then press **Insert**, or double-click to insert straight away.
+- The swatch in the search row opens the colours: Border (and Fill for two-tone icons), a swatch grid and the opacity bar.
+- The sliders icon opens Settings: stroke width, size, fill opacity, Original colours, Lock layers, Select on insert and Reset.
+- **Esc** closes the colour popover, then Settings, then the plugin.
 
 ## Notes
 
