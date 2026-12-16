@@ -416,8 +416,8 @@ export default function InstallContent({
             </a>
           </div>
           <p className="framework-prereq">
-            Search the whole catalog inside Figma and drop icons on the canvas as editable vectors. The download above
-            contains everything - no GitHub needed.
+            Search the whole catalog inside Figma - with the same search and colour engines as this site - and drop
+            icons on the canvas as editable vectors. The download above contains everything - no GitHub needed.
           </p>
           <ol className="step-list">
             <li>
@@ -433,7 +433,9 @@ export default function InstallContent({
           </ol>
           <p className="framework-note">
             Figma assigns plugin ids per account: if the import rejects the manifest, create a plugin once via Plugins
-            &rarr; Development &rarr; New plugin&hellip; and copy its <code>id</code> into <code>manifest.json</code>.
+            &rarr; Development &rarr; New plugin&hellip;, copy its <code>id</code> into <code>manifest.json</code>, and
+            import the Iconbox manifest again. If you see &ldquo;This plugin template uses TypeScript&rdquo;, you are
+            running Figma&rsquo;s starter template, not Iconbox - Iconbox is plain JavaScript with no build step.
           </p>
           <p className="framework-note">
             No plugin at all? Copy any SVG from Iconbox and press Ctrl/Cmd+V on the canvas.

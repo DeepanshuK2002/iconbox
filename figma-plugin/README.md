@@ -5,9 +5,10 @@ Search the whole Iconbox catalog inside Figma and click an icon to drop it on th
 ## What it does
 
 - Loads the public catalog (`manifest.json`) from the Iconbox CDN.
-- Searches names, sets, categories and synonyms, with a simple ranked match.
-- Renders live thumbnails with the theme's own colour.
-- Inserts the real SVG via `figma.createNodeFromSvg`, optionally recoloured (every `currentColor` layer), resized, centred in your viewport and selected.
+- Searches with the site's own engine: synonyms, multi-word queries, ranked matches and typo tolerance.
+- Filters by style (outline, filled, duotone, colored, plain), category and icon set.
+- Recolours with the site's colour engine: Border and Fill wells, fill opacity, swap, Original, plus a 1-5px stroke slider and a size picker.
+- Inserts the real SVG via `figma.createNodeFromSvg`, resized, centred in your viewport and selected.
 
 ## Install it (local development plugin)
 
@@ -27,8 +28,12 @@ Working from the repository instead? Import `figma-plugin/manifest.json` directl
 Figma assigns plugin ids per account, so this repository ships a placeholder id. If the import complains:
 
 1. In Figma, use **Plugins -> Development -> New plugin...** once - Figma creates a folder with a manifest that contains your own `id`.
-2. Copy that `id` into `figma-plugin/manifest.json` (or run this plugin's code from the generated folder by pointing its `main`/`ui` fields here).
-3. Import the manifest again.
+2. Copy that `id` into `iconbox-figma-plugin/manifest.json` (keep `main: code.js` and `ui: ui.html`).
+3. Import `iconbox-figma-plugin/manifest.json` again and run the Iconbox entry.
+
+### "This plugin template uses TypeScript"
+
+That message is from Figma's generated starter template, not from Iconbox - our plugin is plain JavaScript and needs no build. It means the plugin you ran is the folder Figma created in step 1, not the Iconbox folder you unzipped. Run **Iconbox** from Plugins -> Development instead (or delete the starter plugin so the two are not confused).
 
 ## Using it
 
@@ -46,4 +51,4 @@ Figma assigns plugin ids per account, so this repository ships a placeholder id.
 
 ## Rebuilding the download
 
-`npm run plugin:zip` repacks this folder into `public/iconbox-figma-plugin.zip`; the production build runs it automatically. Re-run it after changing any plugin file so the site's download stays current.
+`npm run plugin:zip` repacks this folder into `public/iconbox-figma-plugin.zip`; the production build runs it automatically. The packer embeds the site's brand mark and inlines `lib/search.js` and `lib/svg-colors.js` into `ui.html`, so the plugin runs the exact engines the catalog runs while the repository keeps one copy of each. Re-run it after changing any plugin file.

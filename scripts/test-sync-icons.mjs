@@ -343,5 +343,21 @@ await check('normalization is idempotent: a two-tone icon keeps its second tone'
   assert.equal(normalizeColors(mono), mono, 'and stays put on the next pass');
 });
 
+await check('a spurious watcher path never drops an icon whose file exists', async () => {
+  const f = fixture();
+  try {
+    drop(f, 'my-set/one.svg', MONO);
+    await syncAll({ iconDir: f.iconDir, manifestPath: f.manifestPath });
+    // fs.watch can report a path without its extension or mid-rename; the
+    // file is still there, so the entry must survive.
+    const result = await syncChanges(['my-set/one'], { iconDir: f.iconDir, manifestPath: f.manifestPath });
+    assert.equal(result.removed, 0);
+    assert.equal(read(f.manifestPath).icons.length, 1);
+    assert.equal(read(f.manifestPath).icons[0].id, 'my-set/one');
+  } finally {
+    rmSync(f.root, { recursive: true, force: true });
+  }
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed > 0) process.exit(1);

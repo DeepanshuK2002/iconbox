@@ -42,9 +42,10 @@
       }
 
       .logo {
-        width: 20px;
-        height: 20px;
+        width: 18px;
+        height: 18px;
         flex: none;
+        object-fit: contain;
       }
 
       .brand {
@@ -61,7 +62,7 @@
 
       .search-wrap {
         position: relative;
-        padding: 0 14px 10px;
+        padding: 0 14px 8px;
       }
 
       .search-wrap svg {
@@ -107,6 +108,30 @@
         padding: 0 14px 8px;
         font-size: 10px;
         color: var(--muted);
+      }
+
+      .filters {
+        display: flex;
+        gap: 6px;
+        padding: 0 14px 10px;
+      }
+
+      select {
+        min-width: 0;
+        height: 26px;
+        padding: 0 6px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--panel);
+        color: var(--text);
+        font: inherit;
+        font-size: 10px;
+        outline: none;
+        flex: 1;
+      }
+
+      select:focus {
+        border-color: var(--accent);
       }
 
       .results {
@@ -173,7 +198,7 @@
       }
 
       .status {
-        padding: 0 14px 10px;
+        padding: 0 14px 8px;
         font-size: 10px;
         color: var(--muted);
       }
@@ -182,30 +207,68 @@
         display: none;
       }
 
-      footer {
+      /* Settings above the footer: stroke + size. */
+      .settings {
         display: flex;
         align-items: center;
-        gap: 10px;
-        padding: 10px 14px;
+        gap: 8px;
+        padding: 8px 14px;
         border-top: 1px solid var(--border);
-        background: var(--bg);
-      }
-
-      .control {
-        display: flex;
-        align-items: center;
-        gap: 6px;
         font-size: 10px;
         color: var(--muted);
       }
 
-      .control.grow {
-        margin-left: auto;
+      .settings input[type="range"] {
+        flex: 1;
+        min-width: 0;
+        accent-color: var(--accent);
+      }
+
+      .value-button {
+        min-width: 34px;
+        padding: 2px 6px;
+        border-radius: 5px;
+        background: var(--panel);
+        color: var(--text);
+        font: inherit;
+        font-size: 10px;
+        cursor: pointer;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .value-button:hover {
+        background: var(--panel-hover);
+      }
+
+      .settings select {
+        flex: none;
+        width: 58px;
+      }
+
+      /* Footer: colour layers + original. */
+      footer {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px 10px;
+        border-top: 1px solid var(--border);
+        background: var(--bg);
+        font-size: 10px;
+        color: var(--muted);
+      }
+
+      .well {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        cursor: pointer;
+        user-select: none;
       }
 
       input[type="color"] {
-        width: 22px;
-        height: 22px;
+        width: 20px;
+        height: 20px;
         padding: 0;
         border: 0;
         border-radius: 6px;
@@ -227,16 +290,25 @@
         cursor: default;
       }
 
-      select {
-        height: 24px;
-        padding: 0 4px;
-        border: 1px solid var(--border);
-        border-radius: 6px;
-        background: var(--panel);
+      .swap {
+        width: 20px;
+        height: 20px;
+        border-radius: 5px;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1;
+        cursor: pointer;
+      }
+
+      .swap:hover {
+        background: var(--panel-hover);
         color: var(--text);
-        font: inherit;
-        font-size: 10px;
-        outline: none;
+      }
+
+      .opacity {
+        flex: 1;
+        min-width: 40px;
+        accent-color: var(--accent);
       }
 
       .check {
@@ -245,28 +317,18 @@
         gap: 4px;
         cursor: pointer;
         user-select: none;
+        white-space: nowrap;
       }
 
       .check input {
         margin: 0;
         accent-color: var(--accent);
       }
-
-      .hint {
-        font-size: 9px;
-        color: var(--muted);
-        opacity: 0.8;
-      }
     </style>
   </head>
   <body>
     <header>
-      <svg class="logo" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12 2 21 7v10l-9 5-9-5V7z" fill="#34c759" opacity="0.18" />
-        <path d="M12 2 21 7l-9 5-9-5z" fill="#5ee27a" />
-        <path d="M12 12v10l9-5V7z" fill="#34c759" />
-        <path d="M12 12v10l-9-5V7z" fill="#2ba84a" />
-      </svg>
+      <img class="logo" src="__BRAND_LOGO__" alt="" />
       <span class="brand">Iconbox</span>
       <span class="count" id="count"></span>
     </header>
@@ -283,6 +345,23 @@
       <span id="result-meta">Loading the catalog…</span>
     </div>
 
+    <div class="filters">
+      <select id="style" aria-label="Style filter">
+        <option value="all">All styles</option>
+        <option value="outline">Outline</option>
+        <option value="filled">Filled</option>
+        <option value="duotone">Duotone</option>
+        <option value="colored">Colored</option>
+        <option value="plain">Plain</option>
+      </select>
+      <select id="category" aria-label="Category filter">
+        <option value="">All categories</option>
+      </select>
+      <select id="set" aria-label="Icon set filter">
+        <option value="">All sets</option>
+      </select>
+    </div>
+
     <div class="results" id="results">
       <div class="grid" id="grid"></div>
       <p class="empty" id="empty" hidden>No icons match.</p>
@@ -290,189 +369,270 @@
 
     <p class="status" id="status" hidden></p>
 
+    <div class="settings">
+      <span>Stroke</span>
+      <input type="range" id="stroke" min="1" max="5" step="0.5" value="2" aria-label="Stroke width" />
+      <button class="value-button" id="stroke-value" title="Reset to the authored stroke width">Auto</button>
+      <span>Size</span>
+      <select id="size" aria-label="Icon size">
+        <option value="">Auto</option>
+        <option value="16">16</option>
+        <option value="20">20</option>
+        <option value="24">24</option>
+        <option value="32">32</option>
+        <option value="48">48</option>
+      </select>
+    </div>
+
     <footer>
-      <label class="control" title="Colour applied to currentColor layers">
-        <input type="color" id="color" value="#34c759" />
+      <label class="well" title="Border colour">
+        <input type="color" id="primary" value="#34c759" />
+        Border
       </label>
-      <label class="check control">
+      <button class="swap" id="swap" title="Swap Border and Fill">&#8646;</button>
+      <label class="well" title="Fill colour - applies to two-tone icons">
+        <input type="color" id="secondary" value="#0a84ff" />
+        Fill
+      </label>
+      <input type="range" class="opacity" id="opacity" min="0" max="100" value="100" aria-label="Fill opacity" />
+      <label class="check" title="Keep the icon's authored colours">
         <input type="checkbox" id="original" />
         Original
       </label>
-      <label class="control grow">
-        Size
-        <select id="size">
-          <option value="">Auto</option>
-          <option value="16">16</option>
-          <option value="20">20</option>
-          <option value="24">24</option>
-          <option value="32">32</option>
-          <option value="48">48</option>
-        </select>
-      </label>
-      <span class="hint">Esc closes</span>
     </footer>
 
     <script>
-      const CDN = "https://deepanshuk2002.github.io/iconbox";
+      /*__SEARCH_ENGINE__*/
+      /*__SVG_ENGINE__*/
 
-      const els = {
-        search: document.getElementById("search"),
-        grid: document.getElementById("grid"),
-        empty: document.getElementById("empty"),
-        count: document.getElementById("count"),
-        resultMeta: document.getElementById("result-meta"),
-        status: document.getElementById("status"),
-        color: document.getElementById("color"),
-        original: document.getElementById("original"),
-        size: document.getElementById("size"),
-      };
+      (() => {
+        const { deriveIcons, buildIndex, searchIcons, fuzzySearch } = SearchEngine;
+        const { renderSvg } = SvgEngine;
 
-      let icons = [];
-      let synonyms = {};
-      let setLabels = new Map();
-      let categoryLabels = [];
-      let query = "";
-      let matches = [];
-      let color = "#34c759";
-      let original = false;
-      let size = null;
-      let timer = 0;
+        const CDN = "https://deepanshuk2002.github.io/iconbox";
 
-      init();
+        const els = {
+          search: document.getElementById("search"),
+          grid: document.getElementById("grid"),
+          empty: document.getElementById("empty"),
+          count: document.getElementById("count"),
+          resultMeta: document.getElementById("result-meta"),
+          status: document.getElementById("status"),
+          style: document.getElementById("style"),
+          category: document.getElementById("category"),
+          set: document.getElementById("set"),
+          stroke: document.getElementById("stroke"),
+          strokeValue: document.getElementById("stroke-value"),
+          size: document.getElementById("size"),
+          primary: document.getElementById("primary"),
+          secondary: document.getElementById("secondary"),
+          swap: document.getElementById("swap"),
+          opacity: document.getElementById("opacity"),
+          original: document.getElementById("original"),
+        };
 
-      async function init() {
-        try {
-          const response = await fetch(`${CDN}/manifest.json`);
-          if (!response.ok) throw new Error(`HTTP ${response.status}`);
-          const manifest = await response.json();
+        let manifest = null;
+        let icons = [];
+        let index = null;
+        let categoriesById = new Map();
+        let query = "";
+        let matches = [];
+        let primary = "#34c759";
+        let secondary = "#0a84ff";
+        let secondaryOpacity = null;
+        let original = false;
+        let strokeWidth = null;
+        let size = null;
+        let timer = 0;
 
-          categoryLabels = manifest.categories ?? [];
-          synonyms = manifest.synonyms ?? {};
-          setLabels = new Map((manifest.sets ?? []).map((set) => [set.id, set.label]));
+        init();
 
-          icons = (manifest.icons ?? []).map(({ id, c }) => {
-            const parts = id.split("/");
-            const name = parts[parts.length - 1];
-            const set = parts[0];
-            const variant = parts.slice(1, -1).join(" ");
-            const cats = (c ?? []).map((index) => categoryLabels[index]?.label ?? "").filter(Boolean);
-            const hay = `${name} ${set} ${setLabels.get(set) ?? ""} ${variant} ${cats.join(" ")}`.toLowerCase();
-            return { id, name, set, cats, hay };
-          });
+        async function init() {
+          try {
+            const response = await fetch(`${CDN}/manifest.json`);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            manifest = await response.json();
 
-          els.count.textContent = `${icons.length.toLocaleString("en")} icons`;
-          els.search.disabled = false;
-          els.search.focus();
-          matches = icons.slice(0, 60);
-          render();
-          setStatus("");
-        } catch (error) {
-          setStatus(`Could not load the catalog (${error.message}). Check the CDN and network access.`);
-          els.resultMeta.textContent = "Catalog unavailable";
-        }
-      }
+            categoriesById = new Map((manifest.categories ?? []).map((category) => [category.id, category]));
+            const setsById = new Map((manifest.sets ?? []).map((set) => [set.id, set]));
+            icons = deriveIcons(manifest.icons ?? [], manifest.categories ?? []);
+            index = buildIndex(icons, categoriesById, setsById);
 
-      function search(text) {
-        const words = text.toLowerCase().split(/\s+/).filter(Boolean);
-        if (!words.length) return icons.slice(0, 60);
-
-        const scored = [];
-        for (const icon of icons) {
-          let score = 0;
-          let ok = true;
-          for (const word of words) {
-            let best = 0;
-            for (const variant of [word, ...(synonyms[word] ?? [])]) {
-              if (icon.name === variant) best = Math.max(best, 100);
-              else if (icon.name.startsWith(variant)) best = Math.max(best, 60);
-              else if (icon.name.includes(variant)) best = Math.max(best, 30);
-              else if (icon.hay.includes(variant)) best = Math.max(best, 12);
-            }
-            if (best === 0) {
-              ok = false;
-              break;
-            }
-            score += best;
+            els.count.textContent = `${icons.length.toLocaleString("en")} icons`;
+            fillFilters(manifest);
+            els.search.disabled = false;
+            els.search.focus();
+            apply();
+            setStatus("");
+          } catch (error) {
+            setStatus(`Could not load the catalog (${error.message}). Check the CDN and network access.`);
+            els.resultMeta.textContent = "Catalog unavailable";
           }
-          if (ok) scored.push([score, icon]);
-        }
-        scored.sort((a, b) => b[0] - a[0]);
-        return scored.map((entry) => entry[1]);
-      }
-
-      function render() {
-        const list = matches.slice(0, 60);
-        const fragment = document.createDocumentFragment();
-
-        for (const icon of list) {
-          const button = document.createElement("button");
-          button.className = "tile";
-          button.title = `${icon.id}${icon.cats.length ? `\n${icon.cats.join(", ")}` : ""}`;
-          button.innerHTML = `<span class="thumb" style="--icon: url('${CDN}/icons/${icon.id}.svg')"></span><span class="name">${icon.name}</span>`;
-          button.addEventListener("click", () => insert(icon));
-          fragment.appendChild(button);
         }
 
-        els.grid.replaceChildren(fragment);
-        els.empty.hidden = list.length > 0;
-        els.resultMeta.textContent = query.trim()
-          ? `${matches.length.toLocaleString("en")} matches${matches.length > 60 ? " - showing the first 60" : ""}`
-          : "Start typing to search";
-      }
-
-      async function insert(icon) {
-        try {
-          const response = await fetch(`${CDN}/icons/${icon.id}.svg`);
-          if (!response.ok) throw new Error(`HTTP ${response.status}`);
-          let svg = await response.text();
-          if (!original) svg = svg.replace(/currentColor/gi, color);
-          parent.postMessage({ pluginMessage: { type: "insert", svg, name: icon.name, size } }, "*");
-          setStatus(`Inserted ${icon.name}`);
-        } catch (error) {
-          setStatus(`Could not load ${icon.id} (${error.message}).`);
+        function fillFilters(manifest) {
+          const categories = (manifest.categories ?? [])
+            .filter((category) => !category.parent)
+            .sort((a, b) => a.label.localeCompare(b.label));
+          for (const category of categories) {
+            const option = document.createElement("option");
+            option.value = category.id;
+            option.textContent = category.label;
+            els.category.append(option);
+          }
+          const sets = [...(manifest.sets ?? [])].sort((a, b) => a.label.localeCompare(b.label));
+          for (const set of sets) {
+            const option = document.createElement("option");
+            option.value = set.id;
+            option.textContent = `${set.label} (${set.count.toLocaleString("en")})`;
+            els.set.append(option);
+          }
         }
-      }
 
-      function setStatus(text) {
-        els.status.textContent = text;
-        els.status.hidden = !text;
-      }
+        // Same buckets as the website's style filter.
+        function styleOf(icon) {
+          const value = `${icon.variant} ${icon.name}`.toLowerCase();
+          const has = (word) => new RegExp(`(^|[^a-z])${word}([^a-z]|$)`).test(value);
+          if (has("duotone") || has("twotone") || has("two-tone")) return "duotone";
+          if (icon.categories.includes("colored")) return "colored";
+          if (has("fill") || has("filled") || has("solid") || has("bold")) return "filled";
+          if (!icon.variant || has("outline") || has("outlined") || has("regular") || has("line") || has("light") || has("thin") || has("stroke")) return "outline";
+          return "plain";
+        }
 
-      function applyPreview() {
-        document.documentElement.style.setProperty("--preview", original ? "var(--text)" : color);
-      }
+        function apply() {
+          if (!index) return;
+          const text = query.trim();
+          let results;
+          if (!text) results = icons;
+          else {
+            const exact = searchIcons(index, text, manifest.synonyms ?? {});
+            results = exact.length > 0 ? exact : fuzzySearch(index, text);
+          }
 
-      els.search.addEventListener("input", () => {
-        window.clearTimeout(timer);
-        timer = window.setTimeout(() => {
-          query = els.search.value;
-          matches = search(query);
+          const style = els.style.value;
+          const category = els.category.value;
+          const set = els.set.value;
+          matches = results.filter((icon) => {
+            if (style !== "all" && styleOf(icon) !== style) return false;
+            if (category && !icon.categories.some((id) => id === category || categoriesById.get(id)?.parent === category)) return false;
+            if (set && icon.set !== set) return false;
+            return true;
+          });
           render();
-        }, 120);
-      });
+        }
 
-      els.search.addEventListener("keydown", (event) => {
-        if (event.key === "Enter" && matches[0]) insert(matches[0]);
-      });
+        function render() {
+          const list = matches.slice(0, 60);
+          const fragment = document.createDocumentFragment();
 
-      els.color.addEventListener("input", () => {
-        color = els.color.value;
-        applyPreview();
-      });
+          for (const icon of list) {
+            const button = document.createElement("button");
+            button.className = "tile";
+            button.title = `${icon.id}${icon.categories.length ? `\n${icon.categories.map((id) => categoriesById.get(id)?.label ?? id).join(", ")}` : ""}`;
+            button.innerHTML = `<span class="thumb" style="--icon: url('${CDN}/icons/${icon.id}.svg')"></span><span class="name">${icon.name}</span>`;
+            button.addEventListener("click", () => insert(icon));
+            fragment.appendChild(button);
+          }
 
-      els.original.addEventListener("change", () => {
-        original = els.original.checked;
-        els.color.disabled = original;
-        applyPreview();
-      });
+          els.grid.replaceChildren(fragment);
+          els.empty.hidden = list.length > 0;
+          els.resultMeta.textContent = query.trim()
+            ? `${matches.length.toLocaleString("en")} matches${matches.length > 60 ? " - showing the first 60" : ""}`
+            : `${matches.length.toLocaleString("en")} icons`;
+        }
 
-      els.size.addEventListener("change", () => {
-        size = els.size.value ? Number(els.size.value) : null;
-      });
+        async function insert(icon) {
+          try {
+            const response = await fetch(`${CDN}/icons/${icon.id}.svg`);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const svg = await response.text();
+            const rendered = renderSvg(svg, {
+              mode: original ? "original" : "auto",
+              primary: original ? null : primary,
+              secondary: original ? null : secondary,
+              secondaryOpacity: original ? null : secondaryOpacity,
+              strokeWidth,
+            });
+            parent.postMessage({ pluginMessage: { type: "insert", svg: rendered, name: icon.name, size } }, "*");
+            setStatus(`Inserted ${icon.name}`);
+          } catch (error) {
+            setStatus(`Could not load ${icon.id} (${error.message}).`);
+          }
+        }
 
-      document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape") parent.postMessage({ pluginMessage: { type: "close" } }, "*");
-      });
+        function setStatus(text) {
+          els.status.textContent = text;
+          els.status.hidden = !text;
+        }
+
+        function applyPreview() {
+          document.documentElement.style.setProperty("--preview", original ? "var(--text)" : primary);
+        }
+
+        els.search.addEventListener("input", () => {
+          window.clearTimeout(timer);
+          timer = window.setTimeout(() => {
+            query = els.search.value;
+            apply();
+          }, 120);
+        });
+
+        els.search.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" && matches[0]) insert(matches[0]);
+        });
+
+        for (const select of [els.style, els.category, els.set]) {
+          select.addEventListener("change", apply);
+        }
+
+        els.primary.addEventListener("input", () => {
+          primary = els.primary.value;
+          applyPreview();
+        });
+
+        els.secondary.addEventListener("input", () => {
+          secondary = els.secondary.value;
+        });
+
+        els.swap.addEventListener("click", () => {
+          [primary, secondary] = [secondary, primary];
+          els.primary.value = primary;
+          els.secondary.value = secondary;
+          applyPreview();
+        });
+
+        els.opacity.addEventListener("input", () => {
+          secondaryOpacity = Number(els.opacity.value) / 100;
+        });
+
+        els.original.addEventListener("change", () => {
+          original = els.original.checked;
+          els.primary.disabled = original;
+          els.secondary.disabled = original;
+          els.swap.disabled = original;
+          els.opacity.disabled = original;
+          applyPreview();
+        });
+
+        els.stroke.addEventListener("input", () => {
+          strokeWidth = Number(els.stroke.value);
+          els.strokeValue.textContent = `${strokeWidth}px`;
+        });
+
+        els.strokeValue.addEventListener("click", () => {
+          strokeWidth = null;
+          els.strokeValue.textContent = "Auto";
+        });
+
+        els.size.addEventListener("change", () => {
+          size = els.size.value ? Number(els.size.value) : null;
+        });
+
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape") parent.postMessage({ pluginMessage: { type: "close" } }, "*");
+        });
+      })();
     </script>
   </body>
 </html>

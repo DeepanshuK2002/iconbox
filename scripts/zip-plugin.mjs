@@ -1,13 +1,36 @@
 /**
  * Packs figma-plugin/ into public/iconbox-figma-plugin.zip so the site can
- * offer the plugin as a single download. Stored (uncompressed) entries keep
- * this dependency-free - the files are a few KB in total.
+ * offer the plugin as a single download. The UI is assembled here: the brand
+ * mark is embedded as a data URI, and the site's own search and colour
+ * engines are inlined, so the plugin and the catalog run identical code.
+ * Stored (uncompressed) entries keep this dependency-free.
  */
 import { readFile, writeFile } from 'node:fs/promises';
 
 const OUT = 'public/iconbox-figma-plugin.zip';
 const FOLDER = 'iconbox-figma-plugin';
-const FILES = ['manifest.json', 'code.js', 'ui.html', 'README.md'];
+
+const stripExports = (source) => source.replace(/^export /gm, '');
+
+const logo = (await readFile('public/brand-mark.png')).toString('base64');
+const searchEngine = `const SearchEngine = (function () {
+${stripExports(await readFile('lib/search.js', 'utf8'))}
+return { deriveIcons, buildIndex, searchIcons, fuzzySearch };
+})();`;
+const svgEngine = `const SvgEngine = (function () {
+${stripExports(await readFile('lib/svg-colors.js', 'utf8'))}
+return { analyseSvg, renderSvg, materializeSvg };
+})();`;
+
+const ui = (await readFile('figma-plugin/ui.html', 'utf8'))
+  .replace('/*__SEARCH_ENGINE__*/', () => searchEngine)
+  .replace('/*__SVG_ENGINE__*/', () => svgEngine)
+  .replace('__BRAND_LOGO__', () => `data:image/png;base64,${logo}`);
+
+if (ui.includes('__SEARCH_ENGINE__') || ui.includes('__SVG_ENGINE__') || ui.includes('__BRAND_LOGO__')) {
+  throw new Error('ui.html still contains assembly markers');
+}
+
 
 const CRC_TABLE = new Uint32Array(256);
 for (let n = 0; n < 256; n += 1) {
@@ -26,10 +49,12 @@ const now = new Date();
 const dosTime = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xffff;
 const dosDate = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xffff;
 
-const entries = [];
-for (const file of FILES) {
-  entries.push([`${FOLDER}/${file}`, await readFile(`figma-plugin/${file}`)]);
-}
+const entries = [
+  [`${FOLDER}/manifest.json`, await readFile('figma-plugin/manifest.json')],
+  [`${FOLDER}/code.js`, await readFile('figma-plugin/code.js')],
+  [`${FOLDER}/ui.html`, Buffer.from(ui, 'utf8')],
+  [`${FOLDER}/README.md`, await readFile('figma-plugin/README.md')],
+];
 
 const localChunks = [];
 const centralChunks = [];

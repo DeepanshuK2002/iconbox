@@ -23,6 +23,7 @@
  * `npm run dev` updates just that file instead of walking 169k paths.
  */
 import { mkdir, readdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -344,6 +345,9 @@ export async function syncChanges(paths, options = {}) {
   const drop = (id) => {
     const entry = byId.get(id);
     if (!entry) return false;
+    // fs.watch can emit spurious or partial paths on Windows; never drop an
+    // icon whose SVG is still on disk.
+    if (existsSync(join(iconDir, ...id.split('/')) + '.svg')) return false;
     const index = manifest.icons.indexOf(entry);
     if (index >= 0) manifest.icons.splice(index, 1);
     byId.delete(id);
