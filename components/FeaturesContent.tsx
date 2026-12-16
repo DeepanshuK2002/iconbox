@@ -581,7 +581,7 @@ const FAQ = [
   },
   {
     q: "Is there an MCP server or Figma plugin?",
-    a: "The Figma plugin lives in the repository - import its manifest in the Figma desktop app. An MCP server is planned but not shipped. Right now you can also paste SVGs straight into Figma and point tools at the public manifest.json.",
+    a: "The Figma plugin is a free download on the Install page - import its manifest in the Figma desktop app. An MCP server is planned but not shipped. Right now you can also paste SVGs straight into Figma and point tools at the public manifest.json.",
   },
 ];
 

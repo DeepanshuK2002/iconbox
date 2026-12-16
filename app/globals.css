@@ -1747,6 +1747,16 @@ input[type='range']::-moz-range-thumb {
   letter-spacing: -0.015em;
 }
 
+.plugin-download {
+  margin-left: auto;
+}
+
+@media (max-width: 560px) {
+  .plugin-download {
+    margin-left: 0;
+  }
+}
+
 .framework-prereq {
   max-width: 720px;
   margin: 6px 0 14px;

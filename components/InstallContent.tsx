@@ -411,33 +411,32 @@ export default function InstallContent({
         <section className="framework" id="figma">
           <div className="framework-head">
             <h3>Figma</h3>
+            <a className="button primary plugin-download" href={`${basePath}/iconbox-figma-plugin.zip`} download>
+              Download the plugin
+            </a>
           </div>
           <p className="framework-prereq">
-            Browse the catalog inside Figma with the plugin from the repository - or paste a single SVG, which needs no
-            plugin at all.
+            Search the whole catalog inside Figma and drop icons on the canvas as editable vectors. The download above
+            contains everything - no GitHub needed.
           </p>
           <ol className="step-list">
             <li>
-              Grab the plugin folder from{" "}
-              <a
-                className="inline-link"
-                href="https://github.com/DeepanshuK2002/iconbox/tree/main/figma-plugin"
-                target="_blank"
-                rel="noreferrer"
-              >
-                figma-plugin/
-              </a>{" "}
-              in the repository.
+              Download and unzip <code>iconbox-figma-plugin.zip</code>.
             </li>
             <li>
               In the Figma desktop app, choose Plugins &rarr; Development &rarr; Import plugin from manifest&hellip; and
-              select <code>figma-plugin/manifest.json</code>.
+              select <code>iconbox-figma-plugin/manifest.json</code>.
             </li>
-            <li>Run Iconbox from Plugins &rarr; Development, search, and click an icon to place it.</li>
+            <li>
+              Run Iconbox from Plugins &rarr; Development, search, pick a colour and size, and click an icon to place it.
+            </li>
           </ol>
           <p className="framework-note">
-            Or copy any SVG from Iconbox and press Ctrl/Cmd+V on the canvas. The plugin isn&rsquo;t in the Figma
-            Community yet - the manifest import is the way in.
+            Figma assigns plugin ids per account: if the import rejects the manifest, create a plugin once via Plugins
+            &rarr; Development &rarr; New plugin&hellip; and copy its <code>id</code> into <code>manifest.json</code>.
+          </p>
+          <p className="framework-note">
+            No plugin at all? Copy any SVG from Iconbox and press Ctrl/Cmd+V on the canvas.
           </p>
         </section>
 
