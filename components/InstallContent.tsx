@@ -438,6 +438,11 @@ export default function InstallContent({
             running Figma&rsquo;s starter template, not Iconbox - Iconbox is plain JavaScript with no build step.
           </p>
           <p className="framework-note">
+            Figma has no remote install: once the plugin is imported, turn on Hot reload in its Development menu and
+            updates reload from the local folder. The icons themselves always come from the CDN, so new icons appear
+            without updating the plugin.
+          </p>
+          <p className="framework-note">
             No plugin at all? Copy any SVG from Iconbox and press Ctrl/Cmd+V on the canvas.
           </p>
         </section>

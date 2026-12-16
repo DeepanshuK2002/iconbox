@@ -8,6 +8,7 @@
     "sync:icons": "node scripts/sync-icons.mjs",
     "watch:icons": "node scripts/watch-icons.mjs",
     "plugin:zip": "node scripts/zip-plugin.mjs",
+    "predev": "node scripts/zip-plugin.mjs",
     "dev": "node scripts/dev.mjs",
     "prebuild": "node scripts/sync-icons.mjs && node scripts/zip-plugin.mjs",
     "build": "next build",

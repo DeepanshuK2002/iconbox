@@ -1,13 +1,18 @@
 /**
- * Packs figma-plugin/ into public/iconbox-figma-plugin.zip so the site can
- * offer the plugin as a single download. The UI is assembled here: the brand
- * mark is embedded as a data URI, and the site's own search and colour
- * engines are inlined, so the plugin and the catalog run identical code.
- * Stored (uncompressed) entries keep this dependency-free.
+ * Assembles the Figma plugin and packs it:
+ *
+ *   figma-plugin/dist/                  ready to import in Figma (manifest.json)
+ *   public/iconbox-figma-plugin.zip     the same folder, for the website download
+ *
+ * The UI is assembled here: the brand mark is embedded as a data URI, and the
+ * site's own search and colour engines are inlined, so the plugin and the
+ * catalog run identical code. Stored (uncompressed) zip entries keep this
+ * dependency-free.
  */
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 
 const OUT = 'public/iconbox-figma-plugin.zip';
+const DIST = 'figma-plugin/dist';
 const FOLDER = 'iconbox-figma-plugin';
 
 const stripExports = (source) => source.replace(/^export /gm, '');
@@ -31,6 +36,14 @@ if (ui.includes('__SEARCH_ENGINE__') || ui.includes('__SVG_ENGINE__') || ui.incl
   throw new Error('ui.html still contains assembly markers');
 }
 
+// The importable folder: Figma's "Import plugin from manifest" points here.
+const manifest = await readFile('figma-plugin/manifest.json');
+const code = await readFile('figma-plugin/code.js');
+await mkdir(DIST, { recursive: true });
+await writeFile(`${DIST}/manifest.json`, manifest);
+await writeFile(`${DIST}/code.js`, code);
+await writeFile(`${DIST}/ui.html`, ui);
+
 
 const CRC_TABLE = new Uint32Array(256);
 for (let n = 0; n < 256; n += 1) {
@@ -50,8 +63,8 @@ const dosTime = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeco
 const dosDate = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xffff;
 
 const entries = [
-  [`${FOLDER}/manifest.json`, await readFile('figma-plugin/manifest.json')],
-  [`${FOLDER}/code.js`, await readFile('figma-plugin/code.js')],
+  [`${FOLDER}/manifest.json`, manifest],
+  [`${FOLDER}/code.js`, code],
   [`${FOLDER}/ui.html`, Buffer.from(ui, 'utf8')],
   [`${FOLDER}/README.md`, await readFile('figma-plugin/README.md')],
 ];
