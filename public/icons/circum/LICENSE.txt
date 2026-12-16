@@ -1,0 +1,4 @@
+Circum icons
+License: Mozilla Public License 2.0
+https://github.com/Klarr-Agency/Circum-Icons/blob/main/LICENSE
+Gathered via Iconify (https://iconify.design).

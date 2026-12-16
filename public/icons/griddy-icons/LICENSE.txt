@@ -1,0 +1,4 @@
+Griddy Icons icons
+License: MIT
+https://github.com/griddy-icons/griddy-icons/blob/main/LICENSE
+Gathered via Iconify (https://iconify.design).

@@ -1,0 +1,4 @@
+VS Code Icons icons
+License: MIT
+https://github.com/vscode-icons/vscode-icons/blob/master/LICENSE
+Gathered via Iconify (https://iconify.design).

@@ -1,0 +1,4 @@
+Iconaut icons
+License: MIT
+https://github.com/iconaut-design/icons/blob/main/LICENSE
+Gathered via Iconify (https://iconify.design).

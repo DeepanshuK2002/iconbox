@@ -1,0 +1,4 @@
+Akar Icons icons
+License: MIT
+https://github.com/artcoholic/akar-icons/blob/master/LICENSE
+Gathered via Iconify (https://iconify.design).

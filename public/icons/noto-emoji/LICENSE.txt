@@ -1,0 +1,4 @@
+Noto Emoji icons
+License: Apache 2.0
+https://github.com/googlefonts/noto-emoji/blob/main/svg/LICENSE
+Gathered via Iconify (https://iconify.design).

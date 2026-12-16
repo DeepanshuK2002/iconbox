@@ -1,0 +1,4 @@
+TDesign icons
+License: MIT
+https://github.com/Tencent/tdesign-icons/blob/main/LICENSE
+Gathered via Iconify (https://iconify.design).

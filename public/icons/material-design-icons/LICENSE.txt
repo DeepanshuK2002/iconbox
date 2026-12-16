@@ -1,0 +1,4 @@
+Material Design Icons icons
+License: Apache 2.0
+https://github.com/Templarian/MaterialDesign/blob/master/LICENSE
+Gathered via Iconify (https://iconify.design).

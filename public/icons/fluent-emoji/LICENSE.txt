@@ -1,0 +1,4 @@
+Fluent Emoji icons
+License: MIT
+https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE
+Gathered via Iconify (https://iconify.design).

@@ -1,0 +1,4 @@
+SVG Logos icons
+License: CC0
+https://raw.githubusercontent.com/gilbarbara/logos/master/LICENSE.txt
+Gathered via Iconify (https://iconify.design).

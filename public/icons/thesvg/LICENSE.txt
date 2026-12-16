@@ -1,0 +1,4 @@
+theSVG icons
+License: MIT
+https://github.com/glincker/thesvg/blob/main/LICENSE
+Gathered via Iconify (https://iconify.design).

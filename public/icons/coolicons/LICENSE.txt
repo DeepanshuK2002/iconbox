@@ -1,0 +1,4 @@
+Coolicons icons
+License: MIT
+https://github.com/krystonschwarze/coolicons/blob/main/LICENSE
+Gathered via Iconify (https://iconify.design).

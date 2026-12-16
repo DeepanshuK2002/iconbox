@@ -1,0 +1,4 @@
+Pajamas (GitLab) icons
+License: MIT
+https://gitlab.com/gitlab-org/gitlab-svgs/-/blob/main/LICENSE
+Gathered via Iconify (https://iconify.design).

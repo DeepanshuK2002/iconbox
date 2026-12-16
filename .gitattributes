@@ -1,0 +1,3 @@
+# Generated icon files are written with LF; keep them LF on every platform
+# so recompiling never produces a line-ending-only diff.
+*.svg text eol=lf
