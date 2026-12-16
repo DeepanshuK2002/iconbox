@@ -6,10 +6,10 @@ Search the whole Iconbox catalog inside Figma and click an icon to drop it on th
 
 - Loads the public catalog (`manifest.json`) from the Iconbox CDN.
 - Searches with the site's own engine: synonyms, multi-word queries, ranked matches and typo tolerance.
-- Filters by style (outline, filled, duotone, colored, plain).
+- Filters by style from the toolbar and by icon set from the settings sheet; browsing interleaves every set by icon name, with Show more paging.
 - Renders every tile as the real SVG through the colour engine, so stroke and colour changes preview live.
-- Recolours with the site's colour engine from a swatch popover; the Fill well and opacity bar appear only for two-tone icons.
-- A settings panel holds stroke width (1-5 or Auto), size, fill opacity, Original colours, Lock layers and Select on insert.
+- Recolours with the site's colour engine from a swatch popover; the Fill well and opacity bar enable for two-tone icons.
+- A slide-up settings sheet holds a live preview, stroke width (1-5 or Auto), size, fill opacity, Original colours, Lock layers, Select on insert, Reset and links to the website and GitHub.
 - Inserts the real SVG via `figma.createNodeFromSvg`, resized, centred in your viewport and selected.
 
 ## Install it (local development plugin)

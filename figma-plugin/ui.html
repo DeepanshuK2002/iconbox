@@ -42,18 +42,20 @@
         cursor: pointer;
       }
 
-      /* -- Top bar --------------------------------------------------------- */
+      /* -- Toolbar --------------------------------------------------------- */
 
-      .topbar {
+      .toolbar {
         display: flex;
         align-items: center;
-        padding: 10px 14px 2px;
+        gap: 8px;
+        padding: 10px 14px 8px;
       }
 
       .logo {
         width: 20px;
         height: 20px;
         flex: none;
+        margin-right: 2px;
         object-fit: contain;
       }
 
@@ -71,16 +73,12 @@
         color: var(--text);
       }
 
-      .topbar .icon-button {
-        margin-left: auto;
-      }
-
       /* -- Search + style + colour ----------------------------------------- */
 
       .toolbar {
         display: flex;
         align-items: center;
-        gap: 6px;
+        gap: 8px;
         padding: 8px 14px;
       }
 
@@ -130,7 +128,7 @@
       select {
         min-width: 0;
         height: 32px;
-        padding: 0 6px;
+        padding: 0 8px;
         border: 1px solid var(--border);
         border-radius: 8px;
         background: var(--panel);
@@ -146,6 +144,7 @@
 
       .style-select {
         width: 86px;
+        margin-right: 2px;
         flex: none;
       }
 
@@ -244,8 +243,8 @@
         color: var(--text);
       }
 
-      .well[hidden] {
-        display: none;
+      .well.inactive {
+        opacity: 0.5;
       }
 
       input[type="color"] {
@@ -300,8 +299,8 @@
         color: var(--muted);
       }
 
-      .opacity-row[hidden] {
-        display: none;
+      .opacity-row.inactive {
+        opacity: 0.5;
       }
 
       .opacity-row input {
@@ -398,6 +397,25 @@
         color: var(--muted);
       }
 
+      .more-button {
+        display: block;
+        width: 100%;
+        margin-top: 8px;
+        padding: 8px;
+        border-radius: 7px;
+        background: var(--panel);
+        color: var(--text);
+        font-size: 10px;
+      }
+
+      .more-button:hover {
+        background: var(--panel-hover);
+      }
+
+      .more-button[hidden] {
+        display: none;
+      }
+
       .status {
         padding: 0 14px 6px;
         font-size: 10px;
@@ -450,15 +468,44 @@
         cursor: default;
       }
 
-      /* -- Settings panel -------------------------------------------------- */
+      /* -- Settings sheet (slides up from the bottom) ----------------------- */
+
+      .settings-scrim {
+        position: fixed;
+        inset: 0;
+        z-index: 19;
+        background: rgb(0 0 0 / 0.35);
+        opacity: 0;
+        transition: opacity 0.28s ease;
+      }
+
+      .settings-scrim.open {
+        opacity: 1;
+      }
+
+      .settings-scrim[hidden] {
+        display: none;
+      }
 
       .settings {
         position: fixed;
-        inset: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
         z-index: 20;
         display: flex;
         flex-direction: column;
+        max-height: 84%;
+        border-radius: 14px 14px 0 0;
         background: var(--bg);
+        border-top: 1px solid var(--border);
+        box-shadow: 0 -12px 40px rgb(0 0 0 / 0.45);
+        transform: translateY(100%);
+        transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+      }
+
+      .settings.open {
+        transform: translateY(0);
       }
 
       .settings[hidden] {
@@ -495,6 +542,27 @@
         color: var(--muted);
       }
 
+      /* Live preview of the selected icon with the current settings. */
+      .settings-preview {
+        display: grid;
+        place-items: center;
+        min-height: 104px;
+        margin: 10px 0 6px;
+        border-radius: 10px;
+        background: var(--panel);
+        color: var(--accent);
+      }
+
+      .settings-preview svg {
+        width: 72px;
+        height: 72px;
+      }
+
+      .preview-hint {
+        font-size: 10px;
+        color: var(--muted);
+      }
+
       .setting-row {
         display: flex;
         align-items: center;
@@ -519,6 +587,10 @@
         width: 64px;
         height: 26px;
         flex: none;
+      }
+
+      .setting-row .set-select {
+        width: 140px;
       }
 
       .setting-value {
@@ -593,19 +665,35 @@
       .reset-button:hover {
         background: var(--panel-hover);
       }
+
+      .settings-links {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding-top: 6px;
+      }
+
+      .settings-links .icon-button {
+        width: 30px;
+        height: 30px;
+        border-radius: 7px;
+        background: var(--panel);
+      }
+
+      .settings-links .icon-button:hover {
+        background: var(--panel-hover);
+      }
+
+      .settings-links-note {
+        margin-left: 4px;
+        font-size: 10px;
+        color: var(--muted);
+      }
     </style>
   </head>
   <body>
-    <div class="topbar">
-      <img class="logo" src="__BRAND_LOGO__" alt="Iconbox" />
-      <button class="icon-button" id="close" aria-label="Close plugin" title="Close">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
-          <path d="M6 6l12 12M18 6 6 18" />
-        </svg>
-      </button>
-    </div>
-
     <div class="toolbar">
+      <img class="logo" src="__BRAND_LOGO__" alt="Iconbox" />
       <div class="search-field">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
           <circle cx="10.8" cy="10.8" r="6.3" />
@@ -635,15 +723,15 @@
               <input type="color" data-color="primary" value="#34c759" aria-label="Border colour" />
               <span>Border</span>
             </label>
-            <label class="well" id="well-secondary" hidden>
-              <input type="color" data-color="secondary" value="#0a84ff" aria-label="Fill colour" />
+            <label class="well" id="well-secondary" title="Fill applies to two-tone icons">
+              <input type="color" data-color="secondary" value="#0a84ff" aria-label="Fill colour" disabled />
               <span>Fill</span>
             </label>
           </div>
           <div class="swatch-grid" id="swatch-grid"></div>
-          <div class="opacity-row" id="opacity-row" hidden>
+          <div class="opacity-row" id="opacity-row">
             <span>Opacity</span>
-            <input type="range" data-opacity min="0" max="100" value="100" aria-label="Fill opacity" />
+            <input type="range" data-opacity min="0" max="100" value="100" aria-label="Fill opacity" disabled />
             <span class="setting-value" data-opacity-value>100%</span>
           </div>
         </div>
@@ -657,6 +745,7 @@
     <div class="results" id="results">
       <div class="grid" id="grid"></div>
       <p class="empty" id="empty" hidden>No icons match.</p>
+      <button class="more-button" id="more" hidden>Show more</button>
     </div>
 
     <p class="status" id="status" hidden></p>
@@ -675,6 +764,7 @@
       </button>
     </div>
 
+    <div class="settings-scrim" id="settings-scrim" hidden></div>
     <div class="settings" id="settings" hidden>
       <div class="settings-head">
         <h2>Settings</h2>
@@ -685,6 +775,16 @@
         </button>
       </div>
       <div class="settings-body">
+        <div class="settings-preview" id="settings-preview"></div>
+
+        <h3>Catalog</h3>
+        <div class="setting-row">
+          <span class="setting-label">Icon set</span>
+          <select id="set" class="set-select" aria-label="Icon set filter">
+            <option value="">All sets</option>
+          </select>
+        </div>
+
         <h3>Customize</h3>
         <div class="setting-row">
           <span class="setting-label">Stroke width</span>
@@ -723,6 +823,22 @@
         </label>
 
         <button class="reset-button" id="settings-reset">Reset settings</button>
+
+        <h3>Links</h3>
+        <div class="settings-links">
+          <a class="icon-button" href="https://deepanshuk2002.github.io/iconbox/" target="_blank" rel="noreferrer" title="Website" aria-label="Website">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" />
+            </svg>
+          </a>
+          <a class="icon-button" href="https://github.com/DeepanshuK2002/iconbox" target="_blank" rel="noreferrer" title="GitHub repository" aria-label="GitHub repository">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.73.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
+            </svg>
+          </a>
+          <span class="settings-links-note">Open source - every icon keeps its license.</span>
+        </div>
       </div>
     </div>
 
@@ -735,7 +851,7 @@
         const { analyseSvg, renderSvg } = SvgEngine;
 
         const CDN = "https://deepanshuk2002.github.io/iconbox";
-        const DEFAULTS = { primary: "#34c759", secondary: "#0a84ff", secondaryOpacity: null, original: false, strokeWidth: null, size: null, lock: false, selectOnInsert: true };
+        const DEFAULTS = { primary: "#34c759", secondary: "#0a84ff", secondaryOpacity: null, original: false, strokeWidth: null, size: null, set: "", lock: false, selectOnInsert: true };
 
         const els = {
           search: document.getElementById("search"),
@@ -755,8 +871,11 @@
           swatchGrid: document.getElementById("swatch-grid"),
           strokeValue: document.getElementById("stroke-value"),
           insert: document.getElementById("insert"),
-          close: document.getElementById("close"),
+          more: document.getElementById("more"),
+          set: document.getElementById("set"),
           settings: document.getElementById("settings"),
+          settingsScrim: document.getElementById("settings-scrim"),
+          settingsPreview: document.getElementById("settings-preview"),
           settingsButton: document.getElementById("settings-button"),
           settingsClose: document.getElementById("settings-close"),
           settingsReset: document.getElementById("settings-reset"),
@@ -764,7 +883,7 @@
           selectFrame: document.getElementById("select-frame"),
         };
 
-        const state = { ...DEFAULTS, activeWell: "primary", selected: null };
+        const state = { ...DEFAULTS, activeWell: "primary", selected: null, twoTone: false };
 
         let manifest = null;
         let icons = [];
@@ -772,6 +891,7 @@
         let categoriesById = new Map();
         let query = "";
         let matches = [];
+        let limit = 60;
         let timer = 0;
 
         // Raw SVGs are immutable; keep them across searches.
@@ -790,11 +910,19 @@
             icons = deriveIcons(manifest.icons ?? [], manifest.categories ?? []);
             index = buildIndex(icons, categoriesById, setsById);
 
+            for (const set of [...(manifest.sets ?? [])].sort((a, b) => a.label.localeCompare(b.label))) {
+              const option = document.createElement("option");
+              option.value = set.id;
+              option.textContent = `${set.label} (${set.count.toLocaleString("en")})`;
+              els.set.append(option);
+            }
+
             buildSwatches();
             els.search.disabled = false;
             els.search.focus();
             apply();
             syncControls();
+            renderPreview();
             setStatus("");
           } catch (error) {
             setStatus(`Could not load the catalog (${error.message}). Check the CDN and network access.`);
@@ -833,12 +961,20 @@
             results = exact.length > 0 ? exact : fuzzySearch(index, text);
           }
           const style = els.style.value;
-          matches = results.filter((icon) => style === "all" || styleOf(icon) === style);
+          matches = results.filter((icon) => {
+            if (style !== "all" && styleOf(icon) !== style) return false;
+            if (state.set && icon.set !== state.set) return false;
+            return true;
+          });
+          // Browsing: spread the sets out by name instead of showing one set
+          // at a time. Search keeps its rank order.
+          if (!text) matches.sort((a, b) => a.name.localeCompare(b.name) || a.set.localeCompare(b.set));
+          limit = 60;
           render();
         }
 
         function render() {
-          const list = matches.slice(0, 60);
+          const list = matches.slice(0, limit);
           const fragment = document.createDocumentFragment();
 
           for (const icon of list) {
@@ -858,8 +994,10 @@
 
           els.grid.replaceChildren(fragment);
           els.empty.hidden = list.length > 0;
+          els.more.hidden = matches.length <= limit;
+          els.more.textContent = `Show more (${(matches.length - limit).toLocaleString("en")})`;
           els.resultMeta.textContent = query.trim()
-            ? `${matches.length.toLocaleString("en")} matches${matches.length > 60 ? " - showing the first 60" : ""}`
+            ? `${matches.length.toLocaleString("en")} matches`
             : `${matches.length.toLocaleString("en")} icons`;
           if (state.selected) markSelected();
         }
@@ -892,6 +1030,26 @@
             const tile = element.closest(".tile");
             if (tile) paint(tile.dataset.id, element);
           }
+          renderPreview();
+        }
+
+        let previewToken = 0;
+
+        /** The live preview at the top of the settings panel. */
+        async function renderPreview() {
+          const token = ++previewToken;
+          const icon = state.selected;
+          if (!icon) {
+            els.settingsPreview.innerHTML = '<span class="preview-hint">Select an icon to preview changes</span>';
+            return;
+          }
+          try {
+            const svg = await svgFor(icon.id);
+            if (token !== previewToken) return;
+            els.settingsPreview.innerHTML = renderSvg(svg, options());
+          } catch {
+            if (token === previewToken) els.settingsPreview.innerHTML = "";
+          }
         }
 
         function select(icon, button) {
@@ -899,6 +1057,7 @@
           for (const tile of document.querySelectorAll(".tile")) tile.classList.toggle("selected", tile === button);
           updateLayers(icon);
           syncControls();
+          renderPreview();
         }
 
         function markSelected() {
@@ -907,18 +1066,20 @@
           }
         }
 
-        /** Show the Fill well and opacity bar only for two-tone icons. */
+        /** Enable the Fill well and opacity bar only for two-tone icons. */
         async function updateLayers(icon) {
           let twoTone = false;
           try {
             const analysis = analyseSvg(await svgFor(icon.id));
-            twoTone = analysis.kind === "duotone" || analysis.disc;
+            twoTone = analysis.kind === "duotone" || analysis.disc || styleOf(icon) === "duotone";
           } catch {}
-          els.wellSecondary.hidden = !twoTone;
-          els.opacityRow.hidden = !twoTone;
+          state.twoTone = twoTone;
           if (!twoTone) state.activeWell = "primary";
+          els.wellSecondary.classList.toggle("inactive", !twoTone);
+          els.opacityRow.classList.toggle("inactive", !twoTone);
           els.wellPrimary.dataset.active = String(state.activeWell === "primary");
           els.wellSecondary.dataset.active = String(state.activeWell === "secondary");
+          syncControls();
         }
 
         async function insertSelected() {
@@ -950,17 +1111,18 @@
           }
           for (const input of document.querySelectorAll('[data-color="secondary"]')) {
             input.value = state.secondary;
-            input.disabled = state.original;
+            input.disabled = state.original || !state.twoTone;
           }
           for (const input of document.querySelectorAll("[data-opacity]")) {
             input.value = Math.round((state.secondaryOpacity ?? 1) * 100);
-            input.disabled = state.original;
+            input.disabled = state.original || !state.twoTone;
           }
           for (const value of document.querySelectorAll("[data-opacity-value]")) {
             value.textContent = `${Math.round((state.secondaryOpacity ?? 1) * 100)}%`;
           }
           for (const input of document.querySelectorAll("[data-stroke]")) input.value = state.strokeWidth ?? 2;
           for (const input of document.querySelectorAll('[data-toggle="original"]')) input.checked = state.original;
+          els.set.value = state.set;
           els.strokeValue.textContent = state.strokeWidth === null ? "Auto" : `${state.strokeWidth}px`;
           els.colorDot.style.background = state.primary;
           els.insert.disabled = !state.selected;
@@ -1032,7 +1194,10 @@
             repaint();
           } else if (el === els.lock) state.lock = el.checked;
           else if (el === els.selectFrame) state.selectOnInsert = el.checked;
-          else if (el === els.size) state.size = el.value ? Number(el.value) : null;
+          else if (el === els.set) {
+            state.set = el.value;
+            apply();
+          } else if (el === els.size) state.size = el.value ? Number(el.value) : null;
         });
 
         els.wellPrimary.addEventListener("click", () => {
@@ -1077,12 +1242,13 @@
 
         els.insert.addEventListener("click", insertSelected);
 
-        els.settingsButton.addEventListener("click", () => {
-          els.settings.hidden = false;
-        });
+        els.settingsButton.addEventListener("click", openSettings);
+        els.settingsClose.addEventListener("click", closeSettings);
+        els.settingsScrim.addEventListener("click", closeSettings);
 
-        els.settingsClose.addEventListener("click", () => {
-          els.settings.hidden = true;
+        els.more.addEventListener("click", () => {
+          limit += 60;
+          render();
         });
 
         els.settingsReset.addEventListener("click", () => {
@@ -1090,15 +1256,33 @@
           syncControls();
           repaint();
           els.size.value = "";
-          els.lock.checked = false;
-          els.selectFrame.checked = true;
         });
 
-        els.close.addEventListener("click", () => parent.postMessage({ pluginMessage: { type: "close" } }, "*"));
+        let settingsTimer = 0;
+
+        function openSettings() {
+          window.clearTimeout(settingsTimer);
+          els.settings.hidden = false;
+          els.settingsScrim.hidden = false;
+          requestAnimationFrame(() => {
+            els.settings.classList.add("open");
+            els.settingsScrim.classList.add("open");
+          });
+          renderPreview();
+        }
+
+        function closeSettings() {
+          els.settings.classList.remove("open");
+          els.settingsScrim.classList.remove("open");
+          settingsTimer = window.setTimeout(() => {
+            els.settings.hidden = true;
+            els.settingsScrim.hidden = true;
+          }, 300);
+        }
 
         document.addEventListener("keydown", (event) => {
           if (event.key !== "Escape") return;
-          if (!els.settings.hidden) els.settings.hidden = true;
+          if (!els.settings.hidden) closeSettings();
           else if (!els.colorPopover.hidden) {
             els.colorPopover.hidden = true;
             els.colorButton.setAttribute("aria-expanded", "false");
