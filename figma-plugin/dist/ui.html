@@ -335,7 +335,30 @@
         padding: 2px 14px 14px;
         border-top: 1px solid var(--border);
         scrollbar-width: thin;
-        scrollbar-color: var(--border) transparent;
+        scrollbar-color: color-mix(in srgb, var(--muted) 45%, transparent) transparent;
+      }
+
+      /* A slim, theme-aware scrollbar (Figma's UI is Chromium). */
+      .results::-webkit-scrollbar,
+      .settings-body::-webkit-scrollbar {
+        width: 4px;
+        height: 4px;
+      }
+
+      .results::-webkit-scrollbar-track,
+      .settings-body::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .results::-webkit-scrollbar-thumb,
+      .settings-body::-webkit-scrollbar-thumb {
+        border-radius: 99px;
+        background: color-mix(in srgb, var(--muted) 45%, transparent);
+      }
+
+      .results::-webkit-scrollbar-thumb:hover,
+      .settings-body::-webkit-scrollbar-thumb:hover {
+        background: var(--muted);
       }
 
       .grid {
@@ -531,6 +554,8 @@
         flex: 1;
         overflow-y: auto;
         padding: 4px 16px 24px;
+        scrollbar-width: thin;
+        scrollbar-color: color-mix(in srgb, var(--muted) 45%, transparent) transparent;
       }
 
       .settings-body h3 {
@@ -1833,20 +1858,21 @@ return { analyseSvg, renderSvg, materializeSvg };
 
         let previewToken = 0;
 
+        // What the settings preview shows before anything is selected.
+        const PREVIEW_FALLBACK = "lucide/arrow-right";
+
         /** The live preview at the top of the settings panel. */
         async function renderPreview() {
           const token = ++previewToken;
-          const icon = state.selected;
-          if (!icon) {
-            els.settingsPreview.innerHTML = '<span class="preview-hint">Select an icon to preview changes</span>';
-            return;
-          }
+          const id = state.selected?.id ?? PREVIEW_FALLBACK;
           try {
-            const svg = await svgFor(icon.id);
+            const svg = await svgFor(id);
             if (token !== previewToken) return;
             els.settingsPreview.innerHTML = renderSvg(svg, options());
           } catch {
-            if (token === previewToken) els.settingsPreview.innerHTML = "";
+            if (token === previewToken) {
+              els.settingsPreview.innerHTML = '<span class="preview-hint">Preview unavailable offline</span>';
+            }
           }
         }
 
