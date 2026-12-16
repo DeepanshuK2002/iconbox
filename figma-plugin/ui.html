@@ -12,7 +12,6 @@
         --muted: var(--figma-color-text-secondary, #b3b3b3);
         --border: var(--figma-color-border, #444444);
         --accent: #34c759;
-        --preview: #34c759;
       }
 
       * {
@@ -34,40 +33,44 @@
         -webkit-font-smoothing: antialiased;
       }
 
-      header {
+      /* Slim top bar: the brand mark on the left, close on the right. */
+      .topbar {
         display: flex;
         align-items: center;
-        gap: 8px;
-        padding: 12px 14px 8px;
+        padding: 10px 14px 2px;
       }
 
       .logo {
-        width: 18px;
-        height: 18px;
+        width: 20px;
+        height: 20px;
         flex: none;
         object-fit: contain;
       }
 
-      .brand {
-        font-weight: 700;
-        letter-spacing: -0.01em;
+      .close {
+        display: grid;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+        margin-left: auto;
+        border-radius: 6px;
+        color: var(--muted);
+        cursor: pointer;
       }
 
-      .count {
-        margin-left: auto;
-        font-size: 10px;
-        color: var(--muted);
-        font-variant-numeric: tabular-nums;
+      .close:hover {
+        background: var(--panel-hover);
+        color: var(--text);
       }
 
       .search-wrap {
         position: relative;
-        padding: 0 14px 8px;
+        padding: 8px 14px 8px;
       }
 
       .search-wrap svg {
         position: absolute;
-        top: 9px;
+        top: 17px;
         left: 24px;
         width: 13px;
         height: 13px;
@@ -110,10 +113,12 @@
         color: var(--muted);
       }
 
-      .filters {
-        display: flex;
-        gap: 6px;
-        padding: 0 14px 10px;
+      .meta span {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
 
       select {
@@ -127,93 +132,18 @@
         font: inherit;
         font-size: 10px;
         outline: none;
-        flex: 1;
       }
 
       select:focus {
         border-color: var(--accent);
       }
 
-      .results {
-        flex: 1;
-        min-height: 0;
-        overflow-y: auto;
-        padding: 0 14px 14px;
-        scrollbar-width: thin;
-        scrollbar-color: var(--border) transparent;
-      }
-
-      .grid {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 6px;
-      }
-
-      .tile {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 7px;
-        min-width: 0;
-        padding: 12px 4px 8px;
-        border: 0;
-        border-radius: 9px;
-        background: var(--panel);
-        color: var(--muted);
-        font: inherit;
-        cursor: pointer;
-        transition: background-color 0.1s ease-in, color 0.1s ease-in;
-      }
-
-      .tile:hover {
-        background: var(--panel-hover);
-        color: var(--text);
-      }
-
-      .tile:active {
-        background: color-mix(in srgb, var(--accent) 22%, var(--panel));
-      }
-
-      .thumb {
-        width: 22px;
-        height: 22px;
-        background: var(--preview);
-        -webkit-mask: var(--icon) center / contain no-repeat;
-        mask: var(--icon) center / contain no-repeat;
-      }
-
-      .name {
-        max-width: 100%;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        font-size: 9px;
-        line-height: 11px;
-      }
-
-      .empty {
-        padding: 30px 8px;
-        text-align: center;
-        color: var(--muted);
-      }
-
-      .status {
-        padding: 0 14px 8px;
-        font-size: 10px;
-        color: var(--muted);
-      }
-
-      .status[hidden] {
-        display: none;
-      }
-
-      /* Settings above the footer: stroke + size. */
+      /* Stroke + size, above the grid. */
       .settings {
         display: flex;
         align-items: center;
         gap: 8px;
-        padding: 8px 14px;
-        border-top: 1px solid var(--border);
+        padding: 2px 14px 8px;
         font-size: 10px;
         color: var(--muted);
       }
@@ -224,9 +154,14 @@
         accent-color: var(--accent);
       }
 
+      .settings select {
+        width: 58px;
+        flex: none;
+      }
+
       .value-button {
-        min-width: 34px;
-        padding: 2px 6px;
+        min-width: 36px;
+        padding: 3px 6px;
         border-radius: 5px;
         background: var(--panel);
         color: var(--text);
@@ -241,19 +176,12 @@
         background: var(--panel-hover);
       }
 
-      .settings select {
-        flex: none;
-        width: 58px;
-      }
-
-      /* Footer: colour layers + original. */
-      footer {
+      /* Colour layers + original, above the grid. */
+      .colors {
         display: flex;
         align-items: center;
         gap: 8px;
-        padding: 8px 14px 10px;
-        border-top: 1px solid var(--border);
-        background: var(--bg);
+        padding: 0 14px 10px;
         font-size: 10px;
         color: var(--muted);
       }
@@ -324,14 +252,98 @@
         margin: 0;
         accent-color: var(--accent);
       }
+
+      .results {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 2px 14px 14px;
+        border-top: 1px solid var(--border);
+        scrollbar-width: thin;
+        scrollbar-color: var(--border) transparent;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+        padding-top: 10px;
+      }
+
+      .tile {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 7px;
+        min-width: 0;
+        padding: 12px 4px 8px;
+        border: 0;
+        border-radius: 9px;
+        background: var(--panel);
+        color: var(--muted);
+        font: inherit;
+        cursor: pointer;
+        transition: background-color 0.1s ease-in, color 0.1s ease-in;
+      }
+
+      .tile:hover {
+        background: var(--panel-hover);
+        color: var(--text);
+      }
+
+      .tile:active {
+        background: color-mix(in srgb, var(--accent) 22%, var(--panel));
+      }
+
+      /* Real SVG previews, rendered through the colour engine. */
+      .thumb {
+        display: grid;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+        color: var(--accent);
+      }
+
+      .thumb svg {
+        width: 100%;
+        height: 100%;
+      }
+
+      .name {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 9px;
+        line-height: 11px;
+      }
+
+      .empty {
+        padding: 30px 8px;
+        text-align: center;
+        color: var(--muted);
+      }
+
+      .status {
+        padding: 0 14px 8px;
+        font-size: 10px;
+        color: var(--muted);
+      }
+
+      .status[hidden] {
+        display: none;
+      }
     </style>
   </head>
   <body>
-    <header>
-      <img class="logo" src="__BRAND_LOGO__" alt="" />
-      <span class="brand">Iconbox</span>
-      <span class="count" id="count"></span>
-    </header>
+    <div class="topbar">
+      <img class="logo" src="__BRAND_LOGO__" alt="Iconbox" />
+      <button class="close" id="close" aria-label="Close plugin" title="Close">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18" />
+        </svg>
+      </button>
+    </div>
 
     <div class="search-wrap">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
@@ -343,9 +355,6 @@
 
     <div class="meta">
       <span id="result-meta">Loading the catalog…</span>
-    </div>
-
-    <div class="filters">
       <select id="style" aria-label="Style filter">
         <option value="all">All styles</option>
         <option value="outline">Outline</option>
@@ -354,20 +363,7 @@
         <option value="colored">Colored</option>
         <option value="plain">Plain</option>
       </select>
-      <select id="category" aria-label="Category filter">
-        <option value="">All categories</option>
-      </select>
-      <select id="set" aria-label="Icon set filter">
-        <option value="">All sets</option>
-      </select>
     </div>
-
-    <div class="results" id="results">
-      <div class="grid" id="grid"></div>
-      <p class="empty" id="empty" hidden>No icons match.</p>
-    </div>
-
-    <p class="status" id="status" hidden></p>
 
     <div class="settings">
       <span>Stroke</span>
@@ -384,7 +380,7 @@
       </select>
     </div>
 
-    <footer>
+    <div class="colors">
       <label class="well" title="Border colour">
         <input type="color" id="primary" value="#34c759" />
         Border
@@ -399,7 +395,14 @@
         <input type="checkbox" id="original" />
         Original
       </label>
-    </footer>
+    </div>
+
+    <div class="results" id="results">
+      <div class="grid" id="grid"></div>
+      <p class="empty" id="empty" hidden>No icons match.</p>
+    </div>
+
+    <p class="status" id="status" hidden></p>
 
     <script>
       /*__SEARCH_ENGINE__*/
@@ -415,12 +418,9 @@
           search: document.getElementById("search"),
           grid: document.getElementById("grid"),
           empty: document.getElementById("empty"),
-          count: document.getElementById("count"),
           resultMeta: document.getElementById("result-meta"),
           status: document.getElementById("status"),
           style: document.getElementById("style"),
-          category: document.getElementById("category"),
-          set: document.getElementById("set"),
           stroke: document.getElementById("stroke"),
           strokeValue: document.getElementById("stroke-value"),
           size: document.getElementById("size"),
@@ -429,6 +429,7 @@
           swap: document.getElementById("swap"),
           opacity: document.getElementById("opacity"),
           original: document.getElementById("original"),
+          close: document.getElementById("close"),
         };
 
         let manifest = null;
@@ -445,6 +446,9 @@
         let size = null;
         let timer = 0;
 
+        // Raw SVGs are immutable; keep them across searches.
+        const svgCache = new Map();
+
         init();
 
         async function init() {
@@ -458,8 +462,6 @@
             icons = deriveIcons(manifest.icons ?? [], manifest.categories ?? []);
             index = buildIndex(icons, categoriesById, setsById);
 
-            els.count.textContent = `${icons.length.toLocaleString("en")} icons`;
-            fillFilters(manifest);
             els.search.disabled = false;
             els.search.focus();
             apply();
@@ -467,25 +469,6 @@
           } catch (error) {
             setStatus(`Could not load the catalog (${error.message}). Check the CDN and network access.`);
             els.resultMeta.textContent = "Catalog unavailable";
-          }
-        }
-
-        function fillFilters(manifest) {
-          const categories = (manifest.categories ?? [])
-            .filter((category) => !category.parent)
-            .sort((a, b) => a.label.localeCompare(b.label));
-          for (const category of categories) {
-            const option = document.createElement("option");
-            option.value = category.id;
-            option.textContent = category.label;
-            els.category.append(option);
-          }
-          const sets = [...(manifest.sets ?? [])].sort((a, b) => a.label.localeCompare(b.label));
-          for (const set of sets) {
-            const option = document.createElement("option");
-            option.value = set.id;
-            option.textContent = `${set.label} (${set.count.toLocaleString("en")})`;
-            els.set.append(option);
           }
         }
 
@@ -500,6 +483,16 @@
           return "plain";
         }
 
+        function options() {
+          return {
+            mode: original ? "original" : "auto",
+            primary: original ? null : primary,
+            secondary: original ? null : secondary,
+            secondaryOpacity: original ? null : secondaryOpacity,
+            strokeWidth,
+          };
+        }
+
         function apply() {
           if (!index) return;
           const text = query.trim();
@@ -509,16 +502,8 @@
             const exact = searchIcons(index, text, manifest.synonyms ?? {});
             results = exact.length > 0 ? exact : fuzzySearch(index, text);
           }
-
           const style = els.style.value;
-          const category = els.category.value;
-          const set = els.set.value;
-          matches = results.filter((icon) => {
-            if (style !== "all" && styleOf(icon) !== style) return false;
-            if (category && !icon.categories.some((id) => id === category || categoriesById.get(id)?.parent === category)) return false;
-            if (set && icon.set !== set) return false;
-            return true;
-          });
+          matches = results.filter((icon) => style === "all" || styleOf(icon) === style);
           render();
         }
 
@@ -530,9 +515,10 @@
             const button = document.createElement("button");
             button.className = "tile";
             button.title = `${icon.id}${icon.categories.length ? `\n${icon.categories.map((id) => categoriesById.get(id)?.label ?? id).join(", ")}` : ""}`;
-            button.innerHTML = `<span class="thumb" style="--icon: url('${CDN}/icons/${icon.id}.svg')"></span><span class="name">${icon.name}</span>`;
+            button.innerHTML = `<span class="thumb" data-id="${icon.id}"></span><span class="name">${icon.name}</span>`;
             button.addEventListener("click", () => insert(icon));
             fragment.appendChild(button);
+            paint(icon.id, button.querySelector(".thumb"));
           }
 
           els.grid.replaceChildren(fragment);
@@ -542,18 +528,39 @@
             : `${matches.length.toLocaleString("en")} icons`;
         }
 
+        async function svgFor(id) {
+          const cached = svgCache.get(id);
+          if (cached) return cached;
+          const response = await fetch(`${CDN}/icons/${id}.svg`);
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const text = await response.text();
+          svgCache.set(id, text);
+          return text;
+        }
+
+        /** Draw one tile with the current colour/stroke settings. */
+        async function paint(id, element) {
+          if (!element) return;
+          try {
+            const svg = await svgFor(id);
+            if (!element.isConnected) return;
+            element.innerHTML = renderSvg(svg, options());
+          } catch {
+            // Leave the tile empty when the CDN is unreachable.
+          }
+        }
+
+        /** Re-render visible tiles after a control change (no refetch). */
+        function repaint() {
+          for (const element of document.querySelectorAll(".thumb[data-id]")) {
+            paint(element.dataset.id, element);
+          }
+        }
+
         async function insert(icon) {
           try {
-            const response = await fetch(`${CDN}/icons/${icon.id}.svg`);
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            const svg = await response.text();
-            const rendered = renderSvg(svg, {
-              mode: original ? "original" : "auto",
-              primary: original ? null : primary,
-              secondary: original ? null : secondary,
-              secondaryOpacity: original ? null : secondaryOpacity,
-              strokeWidth,
-            });
+            const svg = await svgFor(icon.id);
+            const rendered = renderSvg(svg, options());
             parent.postMessage({ pluginMessage: { type: "insert", svg: rendered, name: icon.name, size } }, "*");
             setStatus(`Inserted ${icon.name}`);
           } catch (error) {
@@ -564,10 +571,6 @@
         function setStatus(text) {
           els.status.textContent = text;
           els.status.hidden = !text;
-        }
-
-        function applyPreview() {
-          document.documentElement.style.setProperty("--preview", original ? "var(--text)" : primary);
         }
 
         els.search.addEventListener("input", () => {
@@ -582,28 +585,28 @@
           if (event.key === "Enter" && matches[0]) insert(matches[0]);
         });
 
-        for (const select of [els.style, els.category, els.set]) {
-          select.addEventListener("change", apply);
-        }
+        els.style.addEventListener("change", apply);
 
         els.primary.addEventListener("input", () => {
           primary = els.primary.value;
-          applyPreview();
+          repaint();
         });
 
         els.secondary.addEventListener("input", () => {
           secondary = els.secondary.value;
+          repaint();
         });
 
         els.swap.addEventListener("click", () => {
           [primary, secondary] = [secondary, primary];
           els.primary.value = primary;
           els.secondary.value = secondary;
-          applyPreview();
+          repaint();
         });
 
         els.opacity.addEventListener("input", () => {
           secondaryOpacity = Number(els.opacity.value) / 100;
+          repaint();
         });
 
         els.original.addEventListener("change", () => {
@@ -612,22 +615,26 @@
           els.secondary.disabled = original;
           els.swap.disabled = original;
           els.opacity.disabled = original;
-          applyPreview();
+          repaint();
         });
 
         els.stroke.addEventListener("input", () => {
           strokeWidth = Number(els.stroke.value);
           els.strokeValue.textContent = `${strokeWidth}px`;
+          repaint();
         });
 
         els.strokeValue.addEventListener("click", () => {
           strokeWidth = null;
           els.strokeValue.textContent = "Auto";
+          repaint();
         });
 
         els.size.addEventListener("change", () => {
           size = els.size.value ? Number(els.size.value) : null;
         });
+
+        els.close.addEventListener("click", () => parent.postMessage({ pluginMessage: { type: "close" } }, "*"));
 
         document.addEventListener("keydown", (event) => {
           if (event.key === "Escape") parent.postMessage({ pluginMessage: { type: "close" } }, "*");

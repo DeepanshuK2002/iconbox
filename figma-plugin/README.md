@@ -6,7 +6,8 @@ Search the whole Iconbox catalog inside Figma and click an icon to drop it on th
 
 - Loads the public catalog (`manifest.json`) from the Iconbox CDN.
 - Searches with the site's own engine: synonyms, multi-word queries, ranked matches and typo tolerance.
-- Filters by style (outline, filled, duotone, colored, plain), category and icon set.
+- Filters by style (outline, filled, duotone, colored, plain).
+- Renders every tile as the real SVG through the colour engine, so stroke and colour changes preview live.
 - Recolours with the site's colour engine: Border and Fill wells, fill opacity, swap, Original, plus a 1-5px stroke slider and a size picker.
 - Inserts the real SVG via `figma.createNodeFromSvg`, resized, centred in your viewport and selected.
 
